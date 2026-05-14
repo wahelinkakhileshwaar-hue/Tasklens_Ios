@@ -1,3 +1,12 @@
 module.exports = {
-  presets: ['module:@react-native/babel-preset'],
+  presets: ["module:@react-native/babel-preset"],
+  plugins: [
+    "@babel/plugin-transform-export-namespace-from",
+    "react-native-reanimated/plugin",
+  ],
+  overrides: [
+    {
+      presets: ["module:@react-native/babel-preset"],
+    },
+  ],
 };

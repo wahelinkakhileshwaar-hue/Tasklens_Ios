@@ -1,13 +1,20 @@
 #import <Foundation/Foundation.h>
+#import <ReactCommon/RCTTurboModule.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol NativeLocationSpec <NSObject>
+@protocol NativeLocationSpec <RCTTurboModule>
 
 - (void)startTracking;
 - (void)stopTracking;
-- (void)addListener:(NSString *)eventName;
-- (void)removeListeners:(double)count;
+
+// SQLite pull model
+- (void)getPendingLocations:(RCTPromiseResolveBlock)resolve
+                   rejecter:(RCTPromiseRejectBlock)reject;
+
+- (void)markLocationsSynced:(NSArray<NSNumber *> *)ids;
+
+- (void)clearAll;
 
 @end
 

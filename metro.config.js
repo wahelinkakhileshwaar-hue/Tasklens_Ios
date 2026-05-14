@@ -6,6 +6,16 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const config = {};
+const config = {
+  resolver: {
+    // Fix for Intel Mac compatibility
+    unstable_enableSymlinks: false,
+    unstable_enablePackageExports: false,
+  },
+  transformer: {
+    // Ensure proper JS transformation for Intel Macs
+    unstable_allowRequireContext: false,
+  },
+};
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), config);

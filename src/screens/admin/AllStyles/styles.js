@@ -1,0 +1,255 @@
+import {StyleSheet} from 'react-native';
+import {textFonts} from '../../../utilities/TypoGraphy';
+import {COLORS} from '../../../utilities/Colors';
+import {heightPercentageToDP as hp} from 'react-native-responsive-screen';
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: '#f5feff',
+    // justifyContent: 'space-between',
+    gap: hp(1),
+  },
+  tabItem: {
+    flex: 1,
+    paddingVertical: hp(2),
+    alignItems: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    flexDirection:'row',
+    justifyContent:'center',
+  },
+  activeTabItem: {
+    borderBottomColor: '#17b2ce',
+  },
+  tabText: {
+    fontSize: textFonts.xs.fontSize,
+    color: COLORS.subTitle,
+    fontFamily: 'Poppins-Medium',
+    textAlign:'center',
+  },
+  activeTabText: {
+    color: '#17b2ce',
+    fontFamily: 'Poppins-Medium',
+    fontSize: textFonts.xs.fontSize,
+  },
+  menuSubTitle: {
+    color: COLORS.subTitle,
+    fontSize: 12,
+    fontFamily: 'Poppins-Medium',
+  },
+  contentContainer: {
+    flex: 1,
+    paddingHorizontal: hp(1.5),
+    paddingVertical: hp(2),
+  },
+  contentText: {
+    fontSize: 16,
+    color: COLORS.dark,
+  },
+  filterRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: hp(1),
+  },
+  filterBox: {
+    paddingVertical: hp(0.5),
+    paddingHorizontal: hp(2),
+    backgroundColor: '#f3f3f3',
+    borderRadius: hp(20),
+    marginRight: hp(1.5),
+    marginBottom: hp(1.5),
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  activeFilterBox: {
+    backgroundColor: '#e6f1ff',
+    borderColor: '#1e60b7',
+  },
+  filterText: {
+    color: '#999999',
+    fontSize: textFonts.xs.fontSize,
+    fontFamily: 'Poppins-Light',
+  },
+  activeFilterText: {
+    color: '#1e60b7',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: textFonts.xs.fontSize,
+  },
+
+  subFilterContainer: {
+    backgroundColor: '#f9f9f9',
+    padding: 16,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.dark,
+    marginBottom: 16,
+  },
+  subFilterText: {fontSize: 14, color: COLORS.dark},
+
+  searchBarContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 8,
+    borderColor: '#ccc',
+    borderWidth: 1,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: hp(1.6),
+    paddingHorizontal: hp(1.5),
+    fontSize: hp(1.7),
+    color: COLORS.black,
+  },
+  filterContainer: {
+    padding: hp(1.6),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardContainer: {
+    backgroundColor: COLORS.white,
+    paddingHorizontal: hp(1.5),
+    paddingBottom: hp(1.5),
+    // borderRadius: hp(1),
+    gap: hp(1.5),
+    // elevation: 1,
+    // flex:1,
+    // borderLeftWidth: 5,
+    borderBottomWidth:0.3,
+    borderBottomColor:COLORS.subTitle,
+    // marginHorizontal: hp(0.5),
+  },
+  profileImage: {
+    width: hp(5),
+    height: hp(5),
+    borderRadius: hp(3),
+  },
+  profilePlaceholder: {
+    width: hp(5.5),
+    height: hp(5.5),
+    borderRadius: hp(3),
+    backgroundColor: '#d3f2ff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  initialText: {
+    color: '#156c91',
+    fontSize: textFonts.md.fontSize,
+    fontFamily: 'Poppins-Medium',
+  },
+  nameText: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: textFonts.xs.fontSize,
+    color: COLORS.black,
+  },
+  departmentText: {
+    color: COLORS.subTitle,
+    fontSize: textFonts.xs.fontSize,
+  },
+  statusText: {
+    color: COLORS.primaryColor,
+    fontSize: textFonts.xs.fontSize,
+  },
+  viewButton: {
+    backgroundColor: COLORS.primaryColor,
+    paddingVertical: hp(0.5),
+    paddingHorizontal: hp(1.5),
+    borderRadius: hp(5),
+  },
+  viewButtonText: {
+    color: COLORS.white,
+    fontSize: textFonts.xs.fontSize,
+    fontFamily: 'Poppins-SemiBold',
+  },
+  shiftText: {
+    color: COLORS.subTitle,
+    fontSize: textFonts.xs.fontSize,
+  },
+  datePicker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: hp(1),
+    // backgroundColor: '#f6efff',
+    // paddingHorizontal: hp(1.5),
+    paddingVertical: hp(1.5),
+  },
+  sideDatePicker: {
+    // marginRight: 10,
+    borderRadius: hp(20),
+    borderWidth: 0.5,
+    borderColor: COLORS.subTitle,
+    padding: hp(0.5),
+    backgroundColor: '#f6f6f6',
+  },
+  menuItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: hp(1.5),
+    paddingVertical: hp(2),
+    backgroundColor: '#e8fff7',
+    borderRadius: 8,
+    marginBottom:hp(1.5)
+  },
+  menuLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: hp(1.5),
+    flex:1,
+  },
+  menuLabel: {
+    fontSize: textFonts.sm.fontSize,
+    color: COLORS.black,
+    fontFamily: 'Poppins-Medium',
+  },
+  resultCard: {
+    backgroundColor: '#fefefe',
+    paddingHorizontal: hp(1),
+    paddingVertical: hp(1.5),
+    borderRadius: 8,
+    marginTop: hp(1),
+    elevation: 2,
+  },
+  resultTitle: {
+    fontSize: textFonts.xs.fontSize,
+    fontFamily: 'Poppins-SemiBold',
+    color: COLORS.black,
+  },
+  resultText: {
+    fontSize: 12,
+    color: COLORS.subTitle,
+    fontFamily: 'Poppins-Light',
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: hp(2),
+    marginTop: hp(2),
+  },
+  button: {
+    backgroundColor: COLORS.primaryColor,
+    padding: hp(1.2),
+    borderRadius: 8,
+    flex: 1,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#17b2ce',
+    fontSize: textFonts.xs.fontSize,
+    fontFamily: 'Poppins-Medium',
+  },
+    notificationNumber: {
+      backgroundColor: '#FA5F79',
+      height: 20,
+      width: 20,
+      borderRadius: 100,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: -hp(3),
+    },
+    notificationtext: {color: 'white', fontSize: 12},
+});
