@@ -59,15 +59,10 @@ const ChatScreen = ({ route }) => {
     });
 
     socketRef.current.on('connect', () => {
-      console.log('SOCKET CONNECTED:', socketRef.current.id);
-
       socketRef.current.emit('register', toId?.userId);
-
-      console.log('REGISTER SENT:', toId?.userId);
     });
 
     socketRef.current.on('receive_message', msg => {
-      console.log('MESSAGE RECEIVED:', msg);
 
       setMessages(prev => {
         const exists = prev.some(
@@ -89,11 +84,9 @@ const ChatScreen = ({ route }) => {
     });
 
     socketRef.current.on('disconnect', reason => {
-      console.log('SOCKET DISCONNECTED:', reason);
     });
 
     socketRef.current.on('connect_error', err => {
-      console.log('SOCKET ERROR:', err);
     });
 
     return () => {

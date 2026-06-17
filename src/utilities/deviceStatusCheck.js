@@ -43,8 +43,6 @@ export const checkDeviceStatus = async (sendToBackend) => {
       date_time: moment(timestamp).format('YYYY-MM-DD HH:mm:ss'),
     };
 
-    console.log('📱 Device Status:', payload);
-
     /* -------- Internet Check -------- */
     const netState = await NetInfo.fetch();
 
@@ -68,7 +66,6 @@ export const checkDeviceStatus = async (sendToBackend) => {
       dataArray.push(payload);
 
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(dataArray));
-      console.log('📦 Stored offline data:', dataArray);
     }
 
     /* -------- Alerts -------- */
@@ -98,7 +95,6 @@ export const checkDeviceStatus = async (sendToBackend) => {
 
     return true;
   } catch (error) {
-    console.log('Device Status Error:', error);
     return false;
   }
 };

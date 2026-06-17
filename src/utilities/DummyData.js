@@ -417,6 +417,13 @@ export const menuItems = [
     key: 'visit',
     subTitle: 'Track and review employee visit reports.',
   },
+    {
+    icon: 'mobile-alt',
+    label: 'Device Status',
+    navigation: 'ReportsDownload',
+    key: 'deviceStatus',
+    subTitle: 'Track and review employee device status.',
+  },
 ];
 
 export const MonthList = [

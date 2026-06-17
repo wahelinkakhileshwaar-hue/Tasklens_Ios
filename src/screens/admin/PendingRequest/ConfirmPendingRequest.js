@@ -59,7 +59,7 @@ const ConfirmPendingRequest = ({route}) => {
         type: 'error',
         text1: `${errMsg}`,
       });
-      console.log('Leave Action Error:', error);
+      // console.log('Leave Action Error:', error);
     },
   });
 

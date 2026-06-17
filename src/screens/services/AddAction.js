@@ -236,7 +236,6 @@ const AddAction = ({ route }) => {
             : ''
           : undefined,
       );
-      console.log(formData, 'formData');
       const res = await axios.post(`${BaseURL}/addLeadAction`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
@@ -265,10 +264,11 @@ const AddAction = ({ route }) => {
         navigation.goBack();
       }
       setIsAddAction(false);
-      ToastAndroid.show(`${res.data.message}`, ToastAndroid.SHORT);
+            Toast.show({
+            type: 'success',
+            text1:`${res.data.message}`,
+          });
     } catch (error) {
-      console.log('Add Action Error:', error);
-      console.log(error.response.data.message,'error.response')
       setIsAddAction(false);
       let errMsg = '';
       if (error.response && error.response.data) {
@@ -276,7 +276,10 @@ const AddAction = ({ route }) => {
       } else {
         errMsg = error.message || 'Network Error!';
       }
-      ToastAndroid.show(`${errMsg}`, ToastAndroid.SHORT);
+                 Toast.show({
+            type: 'error',
+            text1:`${errMsg}`,
+          });
     }
   };
 

@@ -55,6 +55,15 @@
             return;
         }
 
+        // Ensure older DBs get a distance column when migrating
+        char *alterErr = NULL;
+        const char *alterSql = "ALTER TABLE locations ADD COLUMN distance REAL DEFAULT 0;";
+        sqlite3_exec(_db, alterSql, NULL, NULL, &alterErr);
+        if (alterErr) {
+            // ignore if column already exists or alter fails
+            sqlite3_free(alterErr);
+        }
+
         const char *sql =
         "CREATE TABLE IF NOT EXISTS locations ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT,"
@@ -62,6 +71,7 @@
         "lng REAL,"
         "accuracy REAL,"
         "speed REAL,"
+        "distance REAL DEFAULT 0,"
         "timestamp REAL,"
         "time TEXT,"
         "synced INTEGER DEFAULT 0"
@@ -88,8 +98,8 @@
 
         const char *sql =
         "INSERT INTO locations "
-        "(lat,lng,accuracy,speed,timestamp,time,synced)"
-        "VALUES (?,?,?,?,?,?,0)";
+        "(lat,lng,accuracy,speed,distance,timestamp,time,synced)"
+        "VALUES (?,?,?,?,?,?,?,0)";
 
         sqlite3_stmt *stmt;
 
@@ -102,13 +112,14 @@
         sqlite3_bind_double(stmt, 2, [data[@"lng"] doubleValue]);
         sqlite3_bind_double(stmt, 3, [data[@"accuracy"] doubleValue]);
         sqlite3_bind_double(stmt, 4, [data[@"speed"] doubleValue]);
-        sqlite3_bind_double(stmt, 5, [data[@"timestamp"] doubleValue]);
+        sqlite3_bind_double(stmt, 5, [data[@"distance"] doubleValue]);
+        sqlite3_bind_double(stmt, 6, [data[@"timestamp"] doubleValue]);
 
         NSString *timeStr = data[@"time"] ?: @"";
 
         sqlite3_bind_text(
             stmt,
-            6,
+            7,
             timeStr.UTF8String,
             -1,
             SQLITE_TRANSIENT
@@ -131,7 +142,8 @@
     dispatch_sync(_dbQueue, ^{
 
         const char *sql =
-        "SELECT * FROM locations "
+        "SELECT id, lat, lng, accuracy, speed, distance, timestamp, time "
+        "FROM locations "
         "WHERE synced=0 "
         "ORDER BY id ASC";
 
@@ -145,7 +157,16 @@
         while (sqlite3_step(stmt) == SQLITE_ROW) {
 
             const unsigned char *timeText =
-                sqlite3_column_text(stmt, 6);
+                sqlite3_column_text(stmt, 7);
+            
+            NSString *timeStr = timeText
+                ? [NSString stringWithUTF8String:(const char *)timeText]
+                : @"";
+            
+            NSLog(@"📍 DB row: id=%d, distance=%.2fm, time=%@",
+                  sqlite3_column_int(stmt, 0),
+                  sqlite3_column_double(stmt, 5),
+                  timeStr);
 
             NSDictionary *row = @{
                 @"id": @(sqlite3_column_int(stmt, 0)),
@@ -153,10 +174,9 @@
                 @"lng": @(sqlite3_column_double(stmt, 2)),
                 @"accuracy": @(sqlite3_column_double(stmt, 3)),
                 @"speed": @(sqlite3_column_double(stmt, 4)),
-                @"timestamp": @(sqlite3_column_double(stmt, 5)),
-                @"time": timeText
-                    ? [NSString stringWithUTF8String:(const char *)timeText]
-                    : @""
+                @"distance": @(sqlite3_column_double(stmt, 5)),
+                @"timestamp": @(sqlite3_column_double(stmt, 6)),
+                @"time": timeStr
             };
 
             [rows addObject:row];
@@ -178,7 +198,7 @@
 
         NSMutableString *sql =
             [NSMutableString stringWithString:
-             @"UPDATE locations SET synced=1 WHERE id IN ("];
+             @"DELETE FROM locations WHERE id IN ("];
 
         for (int i = 0; i < ids.count; i++) {
             [sql appendString:@"?"];

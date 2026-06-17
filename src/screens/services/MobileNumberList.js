@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -11,12 +11,12 @@ import {
   TextInput,
 } from 'react-native';
 import Contacts from 'react-native-contacts';
-import {COLORS} from '../../utilities/Colors';
+import { COLORS } from '../../utilities/Colors';
 import BackgroundScreen from '../../components/Custom/BackgroundScreen';
-import {heightPercentageToDP as hp} from 'react-native-responsive-screen';
-import {textFonts} from '../../utilities/TypoGraphy';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { textFonts } from '../../utilities/TypoGraphy';
 
-const MobileNumberList = ({navigation, route}) => {
+const MobileNumberList = ({ navigation, route }) => {
   const isEmployee = route?.params?.isEmployee;
   const [contacts, setContacts] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -25,57 +25,56 @@ const MobileNumberList = ({navigation, route}) => {
   useEffect(() => {
     requestContactsPermission();
   }, []);
-  
-const requestContactsPermission = async () => {
-  try {
-    if (Platform.OS === 'ios') {
-      const permission = await Contacts.checkPermission();
 
-      if (permission === 'undefined') {
-        const newPermission = await Contacts.requestPermission();
-        if (newPermission === 'authorized') {
+  const requestContactsPermission = async () => {
+    try {
+      if (Platform.OS === 'ios') {
+        let permission;
+        try {
+          permission = await Contacts.checkPermission();
+        } catch (error) {}
+        if (permission === 'undefined') {
+          const newPermission = await Contacts.requestPermission();
+          if (newPermission === 'authorized') {
+            await loadContacts();
+          } else {
+            Alert.alert(
+              'Permission Denied',
+              'You must allow contact access to use this feature.',
+            );
+          }
+        } else if (permission === 'authorized') {
           await loadContacts();
         } else {
           Alert.alert(
             'Permission Denied',
-            'You must allow contact access to use this feature.',
+            'You have denied access. Please enable it in Settings.',
           );
         }
-      } else if (permission === 'authorized') {
-        await loadContacts();
       } else {
-        Alert.alert(
-          'Permission Denied',
-          'You have denied access. Please enable it in Settings.',
+        // Android
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
+          {
+            title: 'Contacts Permission',
+            message: 'This app would like to access your contacts.',
+            buttonPositive: 'Allow',
+          },
         );
-      }
-    } else {
-      // Android
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_CONTACTS,
-        {
-          title: 'Contacts Permission',
-          message: 'This app would like to access your contacts.',
-          buttonPositive: 'Allow',
-        },
-      );
 
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          await loadContacts();
+        } else {
+          Alert.alert('Permission Denied', 'Contacts access was denied.');
+        }
+      }
+    } catch (err) {
+      // Fallback: try loading contacts once — getAll may still fail if not allowed
+      try {
         await loadContacts();
-      } else {
-        Alert.alert('Permission Denied', 'Contacts access was denied.');
-      }
+      } catch (e) {}
     }
-  } catch (err) {
-    // Fallback: try loading contacts once — getAll may still fail if not allowed
-    try {
-      await loadContacts();
-    } catch (e) {
-      console.log('loadContacts fallback error:', e);
-    }
-  }
-};
-
+  };
 
   const loadContacts = () => {
     return Contacts.getAll()
@@ -86,7 +85,6 @@ const requestContactsPermission = async () => {
         setFilteredContacts(safeList);
       })
       .catch(error => {
-        console.log('Contacts.getAll error:', error);
         setContacts([]);
         setFilteredContacts([]);
         throw error;
@@ -95,12 +93,12 @@ const requestContactsPermission = async () => {
 
   const onSelectNumber = (contactName, number, email) => {
     if (route.params?.onNumberSelected) {
-      route.params.onNumberSelected({contactName, number, email});
+      route.params.onNumberSelected({ contactName, number, email });
     }
     if (isEmployee) {
-      navigation.replace('AddEmployee', {contactName, number, email});
+      navigation.replace('AddEmployee', { contactName, number, email });
     } else {
-      navigation.replace('AddContact', {contactName, number, email});
+      navigation.replace('AddContact', { contactName, number, email });
     }
   };
 
@@ -110,28 +108,32 @@ const requestContactsPermission = async () => {
     if (text.trim() === '') {
       setFilteredContacts(contacts);
     } else {
-      const filtered = contacts.filter(
-        contact => {
-          const name = (contact.displayName || `${contact.givenName || ''} ${contact.familyName || ''}`).toLowerCase();
-          const needle = text.toLowerCase();
-          const phoneMatch = Array.isArray(contact.phoneNumbers)
-            ? contact.phoneNumbers.some(num => {
-                const number = (num.number || '').replace(/\s/g, '');
-                return number.includes(text.replace(/\s/g, ''));
-              })
-            : false;
+      const filtered = contacts.filter(contact => {
+        const name = (
+          contact.displayName ||
+          `${contact.givenName || ''} ${contact.familyName || ''}`
+        ).toLowerCase();
+        const needle = text.toLowerCase();
+        const phoneMatch = Array.isArray(contact.phoneNumbers)
+          ? contact.phoneNumbers.some(num => {
+              const number = (num.number || '').replace(/\s/g, '');
+              return number.includes(text.replace(/\s/g, ''));
+            })
+          : false;
 
-          return name.includes(needle) || phoneMatch;
-        },
-      );
+        return name.includes(needle) || phoneMatch;
+      });
       setFilteredContacts(filtered);
     }
   };
 
-  const renderItem = ({item}) => {
+  const renderItem = ({ item }) => {
     return (
       <View style={styles.contactItem}>
-        <Text style={styles.nameText}>{item.displayName || `${item.givenName || ''} ${item.familyName || ''}`}</Text>
+        <Text style={styles.nameText}>
+          {item.displayName ||
+            `${item.givenName || ''} ${item.familyName || ''}`}
+        </Text>
 
         {Array.isArray(item.phoneNumbers) &&
           item.phoneNumbers.map((num, index) => {
@@ -143,11 +145,13 @@ const requestContactsPermission = async () => {
                   onSelectNumber(
                     item.displayName || `${item.givenName || ''}`,
                     number,
-                    Array.isArray(item.emailAddresses) && item.emailAddresses.length > 0
+                    Array.isArray(item.emailAddresses) &&
+                      item.emailAddresses.length > 0
                       ? item.emailAddresses[0].email
                       : '',
                   )
-                }>
+                }
+              >
                 <Text style={styles.numberText}>{number}</Text>
               </TouchableOpacity>
             );
@@ -161,9 +165,13 @@ const requestContactsPermission = async () => {
                 onSelectNumber(
                   item.displayName || `${item.givenName || ''}`,
                   email.email,
-                  Array.isArray(item.phoneNumbers) && item.phoneNumbers.length > 0 ? item.phoneNumbers[0].number : '',
+                  Array.isArray(item.phoneNumbers) &&
+                    item.phoneNumbers.length > 0
+                    ? item.phoneNumbers[0].number
+                    : '',
                 )
-              }>
+              }
+            >
               <Text style={styles.numberText}>{email.email}</Text>
             </TouchableOpacity>
           ))}
@@ -192,15 +200,20 @@ const requestContactsPermission = async () => {
 
       <FlatList
         data={filteredContacts}
-        keyExtractor={(item, index) => item.recordID ?? `${item.displayName ?? 'contact'}-${index}`}
+        keyExtractor={(item, index) =>
+          item.recordID ?? `${item.displayName ?? 'contact'}-${index}`
+        }
         renderItem={renderItem}
-        contentContainerStyle={{padding: 12}}
+        contentContainerStyle={{ padding: 12 }}
         ListEmptyComponent={() => (
-          <View style={{padding: 16, alignItems: 'center'}}>
-            <Text style={{color: COLORS.black}}>No contacts found.</Text>
-            <Text style={{color: COLORS.black, marginTop: 6, textAlign: 'center'}}>
-              Make sure you've granted Contacts permission (Settings {'>'} App {'>'} Permissions)
-              or that your device/simulator has saved contacts.
+          <View style={{ padding: 16, alignItems: 'center' }}>
+            <Text style={{ color: COLORS.black }}>No contacts found.</Text>
+            <Text
+              style={{ color: COLORS.black, marginTop: 6, textAlign: 'center' }}
+            >
+              Make sure you've granted Contacts permission (Settings {'>'} App{' '}
+              {'>'} Permissions) or that your device/simulator has saved
+              contacts.
             </Text>
           </View>
         )}

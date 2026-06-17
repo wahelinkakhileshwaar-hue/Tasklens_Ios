@@ -63,6 +63,7 @@ import {
   markLocationsSynced,
   clearAll,
 } from '../../native/useNativeLocation';
+import SocketService from '../../components/socketService';
 
 const HomeScreen = () => {
   const dispatch = useAppDispatch();
@@ -79,6 +80,7 @@ const HomeScreen = () => {
   const features = getFeaturesByAccountType();
   const token = useAppSelector(state => state.auth.authData?.accessToken);
   const userName = useAppSelector(state => state.auth.authData?.username);
+  const userId = useAppSelector(state => state.auth.authData?.userId);
   const userDepartment = useAppSelector(state => state.auth.authData?.dep_name);
   const AccountType = useAppSelector(
     state => state.auth.authData?.account_type,
@@ -180,6 +182,14 @@ const HomeScreen = () => {
   });
   const errorHandler = useErrorHandler();
 
+  const chunkArray = (array, size) => {
+    const chunks = [];
+    for (let i = 0; i < array.length; i += size) {
+      chunks.push(array.slice(i, i + size));
+    }
+    return chunks;
+  };
+
   const syncPendingLocations = async attendanceIdParam => {
     try {
       const currentAttendanceId = attendanceIdParam || attedanceId;
@@ -192,13 +202,15 @@ const HomeScreen = () => {
           return;
         }
         setLocations(rows);
-        await backendTrackingMutate({
-          locations: rows,
-          atten_id: currentAttendanceId,
-        });
+        const chunks = chunkArray(rows, 25);
+        for (const chunk of chunks) {
+          await backendTrackingMutate({
+            locations: chunk,
+            atten_id: currentAttendanceId,
+          });
+        }
       }
     } catch (error) {
-      // console.log('❌ Sync error:', error);
     }
   };
 
@@ -302,7 +314,8 @@ const HomeScreen = () => {
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', async state => {
-      if (state === 'active' &&
+      if (
+        state === 'active' &&
         isFocused &&
         dashboardData?.attendance?.punch_in &&
         !dashboardData?.attendance?.punch_out
@@ -326,17 +339,14 @@ const HomeScreen = () => {
         enableHeadless: true,
       },
       async taskId => {
-        // console.log('🌙 BackgroundFetch running');
         try {
           await syncPendingLocations();
           checkDeviceStatus(sendToBackend);
         } catch (e) {
-          // console.log('❌ BG sync error:', e);
         }
         BackgroundFetch.finish(taskId);
       },
       error => {
-        // console.log('❌ BG config error:', error);
       },
     );
   };
@@ -413,7 +423,7 @@ const HomeScreen = () => {
       await AsyncStorage.removeItem('pendingLocations');
       await AsyncStorage.removeItem('attendanceId');
       await AsyncStorage.removeItem('attendanceDate');
-      clearAll();
+      await clearAll();
       setCheckOut(false);
     } catch (error) {
       const message =
@@ -430,30 +440,41 @@ const HomeScreen = () => {
   };
 
   const { mutateAsync: backendTrackingMutate } = useMutation({
-    mutationFn: ({ locations, atten_id }) => {
+    mutationFn: async ({ locations, atten_id }) => {
+      const deviceId = await DeviceInfo.getUniqueId();
+      const brand = DeviceInfo.getBrand();
+      const model = DeviceInfo.getModel();
+      const attendanceIdUser = await AsyncStorage.getItem('attendanceId');
+      const mappedLocations = locations.map(item => ({
+        time: item.time,
+        lat: item.lat,
+        long: item.lng,
+        distance: item.distance || 0,
+        speed: item.speed,
+        accuracy: item.accuracy,
+        atten_id: atten_id || attendanceIdUser,
+        id: item.id,
+        deviceId: deviceId,
+        AppVersion: DeviceInfo.getVersion(),
+        deviceBrand: brand,
+        deviceModal: model,
+      }));
+      
       return apiCall(
         '/iosTracking',
         {
-          locations: locations.map(item => ({
-            time: item.time,
-            lat: item.lat,
-            long: item.lng,
-            distance: item.distance || 0,
-            speed: item.speed,
-            accuracy: item.accuracy,
-            atten_id: atten_id || attedanceId,
-            id: item.id,
-          })),
+          locations: mappedLocations,
         },
         token,
       );
     },
 
-    onSuccess: res => {
-      if (res?.ids?.length) {
-        markLocationsSynced(res?.ids);
+    onSuccess: res => { 
+      if (res?.data?.ids?.length) {
+        markLocationsSynced(res?.data?.ids);
+      } else {
+        console.warn('⚠️ iosTracking success but NO ids returned');
       }
-      clearAll();
     },
     onError: error => {
       const message =
@@ -493,7 +514,7 @@ const HomeScreen = () => {
 
   const handleCheckIn = async () => {
     const alertMessage =
-      'TaskLens collects location data to mark attendance, track field activities, and ensure accurate reporting — even when the app is closed or not in use. Tracking starts only after you Check-In and stops automatically after Check-Out.';
+      'TaskLens collects location data to mark attendance, track field activities, and ensure accurate reporting — even when the app is closed or not in use. Tracking starts only after you Check-In and stops automatically after Check-Out. Important: Do not force-close or swipe away the app from the recent apps screen while checked in, as location tracking may stop. '
     const proceed = await AuthenticationRequestPermission(alertMessage);
     if (!proceed) return;
     const granted = await requestLocationPermissions();
@@ -586,38 +607,64 @@ const HomeScreen = () => {
     }
   };
 
-  const sendToBackend = async (dataArray) => {
-  try {
-    const batteryLevel = await DeviceInfo.getBatteryLevel();
-    const batteryPercent = Math.round(batteryLevel * 100);
-    const payloadArray = Array.isArray(dataArray)
-      ? dataArray
-      : [dataArray];
+  const sendToBackend = async dataArray => {
+    try {
+      const batteryLevel = await DeviceInfo.getBatteryLevel();
+      const batteryPercent = Math.round(batteryLevel * 100);
+      const payloadArray = Array.isArray(dataArray) ? dataArray : [dataArray];
 
-    const formattedData = payloadArray.map(item => ({
-      battery_saver: item.battery_saver,
-      location_off: item.location_off,
-      battery_percentage: batteryPercent,
-      date_time: item.date_time,
-      timestamp: item.timestamp,
-    }));
-    const res = await apiCall(
-      '/update-settings',
-      {
-        device_status: formattedData, // ✅ send as array
-      },
-      token,
-    );
-  if (res?.data?.success) {
-    // console.log('✅ Device status synced:', res?.data);
-  }
-  } catch (error) {
-    const message =
-      error?.response?.data?.message ||
-      error?.message ||
-      'Something went wrong';
-  }
-};
+      const formattedData = payloadArray.map(item => ({
+        battery_saver: item.battery_saver,
+        location_off: item.location_off,
+        battery_percentage: batteryPercent,
+        date_time: item.date_time,
+        timestamp: item.timestamp,
+      }));
+      const res = await apiCall(
+        '/update-settings',
+        {
+          device_status: formattedData, // ✅ send as array
+        },
+        token,
+      );
+      if (res?.data?.success) {
+      }
+    } catch (error) {
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        'Something went wrong';
+    }
+  };
+
+  useEffect(() => {
+    SocketService.connect(userId);
+    SocketService.emit('app_status', {
+      status: 'online',
+    });
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        SocketService.emit('app_status', {
+          status: 'active',
+        });
+      } else if (nextState === 'background') {
+        SocketService.emit('app_status', {
+          status: 'background',
+        });
+      } else if (nextState === 'inactive') {
+        SocketService.emit('app_status', {
+          status: 'inactive',
+        });
+      }
+    });
+    return () => {
+      SocketService.emit('app_status', {
+        status: 'offline',
+      });
+      subscription.remove();
+      SocketService.disconnect();
+    };
+  }, [userId]);
 
   return (
     <View style={styles.container}>
@@ -892,12 +939,11 @@ const HomeScreen = () => {
                     <TouchableOpacity
                       style={{ marginLeft: 'auto' }}
                       onPress={() => {
-                          navigation.navigate('CustomerLeadCheckIn', {
-                            isCheckIn: true,
-                            customerRecord,
-                          });
-                        }
-                      }
+                        navigation.navigate('CustomerLeadCheckIn', {
+                          isCheckIn: true,
+                          customerRecord,
+                        });
+                      }}
                     >
                       <LinearGradient
                         colors={['#FF3A44', '#8E0E00']}

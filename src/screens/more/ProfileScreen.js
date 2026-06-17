@@ -124,7 +124,6 @@ const ProfileScreen = () => {
     useMutation({
       mutationFn: () => apiCall('/logout', {}, token),
       onSuccess: async res => {
-        console.log(res,'logout response--');
         await forceStopAllLocationServices();
         stopTracking();
         await BackgroundFetch.stop();
@@ -136,7 +135,6 @@ const ProfileScreen = () => {
         setModalVisible(false);
       },
       onError: error => {
-        console.log(error,'logout error--');
         const message =
           error?.response?.data?.message ||
           error?.message ||

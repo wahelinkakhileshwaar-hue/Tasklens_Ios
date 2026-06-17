@@ -69,7 +69,7 @@ const AddContact = ({ route }) => {
   const [companyId, setCompanyId] = useState('');
   const [isFetchContact, setIsFetchContact] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
-
+  const [searchCountry, setSearchCountry] = useState('');
   const [locationLatLog, setLocationLatLog] = useState({
     latitude: '',
     longitude: '',
@@ -93,10 +93,12 @@ const AddContact = ({ route }) => {
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-
   const [loactionLoading, setLocationLoading] = useState(false);
-
   const [selected, setSelected] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState({
+    id: '101',
+    name: 'India',
+  });
 
   const inputHandle = (key, value) => {
     setForm({
@@ -333,6 +335,7 @@ const AddContact = ({ route }) => {
     formData.append('lat', String(location.latitude));
     formData.append('lng', String(location.longitude)); // <-- preferred
     formData.append('log', String(location.longitude)); // <-- keep if backend still expects 'log'
+    formData.append('country_id', selectedCountry?.id || '101');
 
     try {
       const response = await axios.post(`${BaseURL}/addContact`, formData, {
@@ -358,7 +361,7 @@ const AddContact = ({ route }) => {
 
   const fetchCityListData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
-      `${BaseURL}/dropdown/cities?page=${pageParam}&search=${search}`,
+      `${BaseURL}/dropdown/cities?page=${pageParam}&search=${search}&country_id=${selectedCountry?.id || ''}`,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -378,7 +381,7 @@ const AddContact = ({ route }) => {
     isFetchingNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['data', search],
+    queryKey: ['data', search,selectedCountry?.id],
     queryFn: fetchCityListData,
     getNextPageParam: (lastPage, allPages) => {
       const total = lastPage?.data?.totalRecord ?? 0;
@@ -395,6 +398,12 @@ const AddContact = ({ route }) => {
       refetchCompany();
     }
   }, [isFocused]);
+
+    useEffect(() => {
+      if (selectedCountry?.id) {
+        refetch();
+      }
+    }, [selectedCountry?.id]);
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -444,6 +453,12 @@ const AddContact = ({ route }) => {
         setSelected({
           id: companyDetails?.data?.city,
           name: companyDetails?.data?.city_nm,
+        });
+      }
+        if (companyDetails?.data?.country) {
+        setSelectedCountry({
+          id: companyDetails?.data?.country,
+          name: companyDetails?.data?.country_nm,
         });
       }
     }
@@ -624,6 +639,46 @@ const AddContact = ({ route }) => {
   };
 
   const companyData = CompanyList?.pages?.flatMap(page => page.data) || [];
+
+  const fetchCountryData = async ({ pageParam = 1 }) => {
+    const response = await axios.get(
+      `${BaseURL}/dropdown/countries?page=${pageParam}&search=${searchCountry}`,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: 'Bearer ' + token || '',
+        },
+      },
+    );
+    return response.data;
+  };
+  const {
+    isPending,
+    isError: isErrorCountry,
+    error: errorCountry,
+    refetch: refetchCountryData,
+    data: countryData,
+    fetchNextPage: fetchNextPageCountry,
+    hasNextPage: hasNextPageCountry,
+    isFetchingNextPage: isFetchingNextPageCountry,
+  } = useInfiniteQuery({
+    queryKey: ['countryData', searchCountry],
+    queryFn: fetchCountryData,
+    getNextPageParam: (lastPage, allPages) => {
+      const total = lastPage?.data?.totalRecords ?? 0;
+      const currentPage = lastPage?.data?.page;
+      const pageSize = lastPage?.data?.page_size ?? 25;
+      const totalPages = Math.ceil(total / pageSize);
+      return currentPage < totalPages ? currentPage + 1 : undefined;
+    },
+  });
+  const loadMoreCountry = () => {
+    if (hasNextPageCountry && !isFetchingNextPageCountry) {
+      fetchNextPageCountry();
+    }
+  };
+  const countryList =
+    countryData?.pages?.flatMap(page => page.data.results) || [];
 
   return (
     <View style={styles.container}>
@@ -914,63 +969,70 @@ const AddContact = ({ route }) => {
                       )}
                     </View>
 
-                    <View style={{ marginBottom: hp(1.2) }}>
-                      <Text
-                        style={{
-                          color: 'black',
-                          fontFamily: 'Poppins-SemiBold',
-                          fontSize: textFonts.xs.fontSize,
-                          marginBottom: hp(0.5),
-                        }}
-                      >
-                        Select City*
-                      </Text>
-                      <CustomSelectDropdown
-                        data={cityData}
-                        selectedValue={selected}
-                        onSelect={item =>
-                          setSelected({ id: item.id, name: item.name })
-                        }
-                        placeholder="Select City"
-                        isShift={false}
-                        isDepartment={false}
-                        onSearch={setSearch}
-                        onEndReached={loadMore}
-                        loading={isFetchingNextPage}
-                        search={search}
-                      />
-                      {errors.selected && (
-                        <Text style={styles.errorText}>{errors.selected}</Text>
-                      )}
+                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                      <View style={{ marginBottom: hp(1.2), flex: 1 }}>
+                        <Text
+                          style={{
+                            color: 'black',
+                            fontFamily: 'Poppins-SemiBold',
+                            fontSize: textFonts.xs.fontSize,
+                            marginBottom: hp(0.5),
+                          }}
+                        >
+                          Select Country*
+                        </Text>
+                        <CustomSelectDropdown
+                          data={countryList}
+                          selectedValue={selectedCountry}
+                          onSelect={item =>
+                            setSelectedCountry({ id: item.id, name: item.name })
+                          }
+                          placeholder="Select Country"
+                          isShift={false}
+                          isDepartment={false}
+                          onSearch={setSearchCountry}
+                          onEndReached={loadMoreCountry}
+                          loading={isFetchingNextPageCountry}
+                          search={searchCountry}
+                        />
+                        {errors.selectedCountry && (
+                          <Text style={styles.errorText}>
+                            {errors.selectedCountry}
+                          </Text>
+                        )}
+                      </View>
+                      <View style={{ marginBottom: hp(1.2) ,flex:1}}>
+                        <Text
+                          style={{
+                            color: 'black',
+                            fontFamily: 'Poppins-SemiBold',
+                            fontSize: textFonts.xs.fontSize,
+                            marginBottom: hp(0.5),
+                          }}
+                        >
+                          Select City*
+                        </Text>
+                        <CustomSelectDropdown
+                          data={cityData}
+                          selectedValue={selected}
+                          onSelect={item =>
+                            setSelected({ id: item.id, name: item.name })
+                          }
+                          placeholder="Select City"
+                          isShift={false}
+                          isDepartment={false}
+                          onSearch={setSearch}
+                          onEndReached={loadMore}
+                          loading={isFetchingNextPage}
+                          search={search}
+                        />
+                        {errors.selected && (
+                          <Text style={styles.errorText}>
+                            {errors.selected}
+                          </Text>
+                        )}
+                      </View>
                     </View>
-
-                    {/* <View style={{ marginBottom: hp(1.2) }}>
-                      <Text
-                        style={{
-                          color: 'black',
-                          fontFamily: 'Poppins-SemiBold',
-                          fontSize: textFonts.xs.fontSize,
-                          marginBottom: hp(0.5),
-                        }}
-                      >
-                        Select Gender*
-                      </Text>
-                      <SelectCustomDropdown
-                        data={[
-                          { label: 'Male', value: 'M' },
-                          { label: 'Female', value: 'F' },
-                        ]}
-                        selectedValue={form?.gender}
-                        onSelect={item => {
-                          setForm(prev => ({ ...prev, gender: item.value }));
-                        }}
-                        placeholder="Gender"
-                        isContact={true}
-                      />
-                      {errors?.gender && (
-                        <Text style={styles.errorText}>{errors?.gender}</Text>
-                      )}
-                    </View> */}
 
                     {grouped.other.map(
                       ({ label, key, keyboardType, title }) => (

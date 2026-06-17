@@ -52,6 +52,11 @@ const AddCompanyLeads = ({ route }) => {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const [visible, setVisible] = useState(false);
+  const [searchCountry, setSearchCountry] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState({
+    id: CompanyData?.country || '101',
+    name: CompanyData?.country_name || 'India',
+  });
   const AccountType = useAppSelector(
     state => state.auth.authData?.account_type,
   );
@@ -75,13 +80,15 @@ const AddCompanyLeads = ({ route }) => {
       });
       return false;
     }
-    if (form.phone && !/^[0-9]{7,15}$/.test(form.phone)) {
-      Toast.show({
-        type: 'error',
-        text1: 'Enter valid Phone Number (7–15 digits)',
-      });
-      return false;
-    }
+  const phoneNumber = form.phone?.replace(/\s+/g, '');
+
+if (phoneNumber && !/^[0-9]{7,15}$/.test(phoneNumber)) {
+  Toast.show({
+    type: 'error',
+    text1: 'Enter valid Phone Number.',
+  });
+  return false;
+}
 
     if (
       form.website &&
@@ -121,8 +128,8 @@ const AddCompanyLeads = ({ route }) => {
             website: form?.website,
             address: form?.billingStreet,
             city: selected?.id,
-            state: form?.state,
-            country: '101',
+
+            country: selectedCountry?.id || '101',
             id: companyId || '',
             lat: form.lat,
             lng: form.lng,
@@ -163,30 +170,49 @@ const AddCompanyLeads = ({ route }) => {
       },
     });
 
-  const fetchSateData = async () => {
-    const response = await axios.get(`${BaseURLAdmin}/states`, {
-      headers: {
-        'Content-Type': 'application/json',
-        authorization: 'Bearer ' + token || '',
+  const fetchCountryData = async ({ pageParam = 1 }) => {
+    const response = await axios.get(
+      `${BaseURL}/dropdown/countries?page=${pageParam}&search=${searchCountry}`,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: 'Bearer ' + token || '',
+        },
       },
-    });
+    );
     return response.data;
   };
   const {
     isPending,
-    isError: isErrorState,
-    error: errorState,
-    refetch: refetchState,
-    data: stateData,
-  } = useQuery({
-    queryKey: ['stateData'],
-    queryFn: fetchSateData,
-    gcTime: 0,
+    isError: isErrorCountry,
+    error: errorCountry,
+    refetch: refetchCountryData,
+    data: countryData,
+    fetchNextPage: fetchNextPageCountry,
+    hasNextPage: hasNextPageCountry,
+    isFetchingNextPage: isFetchingNextPageCountry,
+  } = useInfiniteQuery({
+    queryKey: ['countryData', searchCountry],
+    queryFn: fetchCountryData,
+    getNextPageParam: (lastPage, allPages) => {
+      const total = lastPage?.data?.totalRecords ?? 0;
+      const currentPage = lastPage?.data?.page;
+      const pageSize = lastPage?.data?.page_size ?? 25;
+      const totalPages = Math.ceil(total / pageSize);
+      return currentPage < totalPages ? currentPage + 1 : undefined;
+    },
   });
+  const loadMoreCountry = () => {
+    if (hasNextPageCountry && !isFetchingNextPageCountry) {
+      fetchNextPageCountry();
+    }
+  };
+  const countryList =
+    countryData?.pages?.flatMap(page => page.data.results) || [];
 
   const fetchCityListData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
-      `${BaseURL}/dropdown/cities?page=${pageParam}&search=${search}`,
+      `${BaseURL}/dropdown/cities?page=${pageParam}&search=${search}&country_id=${selectedCountry?.id}`,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -255,6 +281,12 @@ const AddCompanyLeads = ({ route }) => {
       });
     }
   }, [CompanyData]);
+
+  useEffect(() => {
+    if (selectedCountry?.id) {
+      refetch();
+    }
+  }, [selectedCountry?.id]);
 
   return (
     <View style={styles.container}>
@@ -378,6 +410,27 @@ const AddCompanyLeads = ({ route }) => {
             </View>
 
             <View style={styles.inputRow}>
+              <Icon name="flag-outline" size={22} color={COLORS.gray} />
+              <View style={styles.inputWrapper}>
+                <Text style={styles.label}>Billing Country</Text>
+                <CustomSelectDropdown
+                  data={countryList}
+                  selectedValue={selectedCountry}
+                  onSelect={item =>
+                    setSelectedCountry({ id: item.id, name: item.name })
+                  }
+                  placeholder="Select Country"
+                  isShift={false}
+                  isDepartment={false}
+                  onSearch={setSearchCountry}
+                  onEndReached={loadMoreCountry}
+                  loading={isFetchingNextPageCountry}
+                  search={searchCountry}
+                />
+              </View>
+            </View>
+
+            <View style={styles.inputRow}>
               <Icon name="city" size={20} color={COLORS.gray} />
               <View style={styles.inputWrapper}>
                 <Text style={styles.label}>Billing City</Text>
@@ -398,66 +451,41 @@ const AddCompanyLeads = ({ route }) => {
               </View>
             </View>
 
-            <View style={styles.inputRow}>
-              <Icon name="map" size={20} color={COLORS.gray} />
-              <View style={styles.inputWrapper}>
-                <Text style={styles.label}>Billing State</Text>
-                <SelectCustomDropdown
-                  data={
-                    stateData?.results
-                      ? stateData.results.map(state => ({
-                          label: state.name,
-                          value: state.id,
-                        }))
-                      : []
-                  }
-                  selectedValue={form.state}
-                  onSelect={value => handleInputChange('state', value?.value)}
-                  placeholder="Select State"
-                  isAddEmp={true}
-                />
-              </View>
-            </View>
-
-            <View style={styles.inputRow}>
-              <Icon name="flag-outline" size={22} color={COLORS.gray} />
-              <View style={styles.inputWrapper}>
-                <Text style={styles.label}>Billing Country</Text>
-                <Text style={styles.input}>India</Text>
-              </View>
-            </View>
-              {form.lat && (
-            <Text
-              style={{
-                fontFamily: 'Poppins-Medium',
-                fontSize: 12,
-                color: '#000',
-              }}>
-              Save Location: lat:{form.lat} lng:{form.lng}
-            </Text>
-          )}
-          <TouchableOpacity
+            {form.lat && (
+              <Text
+                style={{
+                  fontFamily: 'Poppins-Medium',
+                  fontSize: 12,
+                  color: '#000',
+                }}
+              >
+                Save Location: lat:{form.lat} lng:{form.lng}
+              </Text>
+            )}
+            <TouchableOpacity
               onPress={() => {
                 setVisibleLocation(true);
               }}
-            style={{
-              borderWidth: 0.8,
-              borderColor: COLORS.primaryColor,
-              borderRadius: 20,
-              backgroundColor: '#d7f1fa',
-              justifyContent: 'center',
-              alignItems: 'center',
-              height: hp(4.3),
-              width: hp(20),
-            }}>
-            <Text
-              style={[
-                styles.sectionTitle,
-                {color: COLORS.primaryColor, fontSize: 12, marginBottom: 0},
-              ]}>
-              +Add Location
-            </Text>
-          </TouchableOpacity>
+              style={{
+                borderWidth: 0.8,
+                borderColor: COLORS.primaryColor,
+                borderRadius: 20,
+                backgroundColor: '#d7f1fa',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: hp(4.3),
+                width: hp(20),
+              }}
+            >
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  { color: COLORS.primaryColor, fontSize: 12, marginBottom: 0 },
+                ]}
+              >
+                +Add Location
+              </Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
 
@@ -475,16 +503,24 @@ const AddCompanyLeads = ({ route }) => {
           />
         </View>
       </KeyboardAvoidingView>
-            <Modal
+      <Modal
         visible={visibleLocation}
         animationType="slide"
-        presentationStyle="fullScreen">
+        presentationStyle="fullScreen"
+      >
         <AddCurrentCompanyLocation
           initialLocation={''}
           hideCancel={true}
+          isBranch={true}
+          lat={form.lat}
+          lng={form.lng}
           onClose={() => setVisibleLocation(false)}
           onSave={loc => {
-            setForm(prev => ({...prev, lat: loc.latitude, lng: loc.longitude}));
+            setForm(prev => ({
+              ...prev,
+              lat: loc.latitude,
+              lng: loc.longitude,
+            }));
           }}
         />
       </Modal>

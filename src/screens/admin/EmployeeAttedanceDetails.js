@@ -271,8 +271,6 @@ const EmployeeAttedanceDetails = ({ route }) => {
           });
         }
       } catch (error) {
-        console.log('PDF download error:', error);
-  
         Toast.show({
           type: 'error',
           text1: 'Failed to download PDF.',

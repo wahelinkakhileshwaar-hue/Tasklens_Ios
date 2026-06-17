@@ -339,7 +339,7 @@ const ReportsDownload = ({ route }) => {
               <ScrollView>
                 {AccountType !== 'E' &&
                   Key !== 'ordersReport' &&
-                  Key !== 'branch' && (
+                  Key !== 'branch' && Key !== 'deviceStatus' && (
                     <View
                       style={{
                         flexDirection: 'row',

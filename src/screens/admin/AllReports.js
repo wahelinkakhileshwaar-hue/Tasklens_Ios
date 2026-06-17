@@ -24,7 +24,7 @@ const AllReports = () => {
   const accountType = useAppSelector(state => state.auth.authData.account_type);
 
   const filteredMenuItems = menuItems.filter(item => {
-    if (item.key === 'branch') {
+    if (item.key === 'branch' || item.key === 'deviceStatus') {
       return accountType === 'A';
     }
     return true;

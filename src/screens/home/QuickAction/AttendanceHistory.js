@@ -306,7 +306,7 @@ const AttendanceHistory = ({route}) => {
           onSelect={value => {
             setSelectedYear(value?.value);
           }}
-          placeholder="Select Month Type"
+          placeholder="Select Year"
           isYear={true}
         />
       </View>

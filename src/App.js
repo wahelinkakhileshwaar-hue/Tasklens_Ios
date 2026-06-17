@@ -5,6 +5,7 @@ import {
   PermissionsAndroid,
   Platform,
   Linking,
+  AppState,
 } from 'react-native';
 import StackNavigation from './navigation/StackNavigation';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,14 +20,11 @@ import { MenuProvider } from 'react-native-popup-menu';
 import Toast from 'react-native-toast-message';
 import messaging from '@react-native-firebase/messaging';
 
-// ✅ CRITICAL: Background message handler MUST be set at top level, outside any component
-// This is required by Firebase for handling notifications when app is in background/quit state
+
 messaging().setBackgroundMessageHandler(async remoteMessage => {
   console.log('Message handled in the background!', remoteMessage);
-  // You can perform background tasks here like updating local storage, etc.
 });
 
-// Handle background notification events
 notifee.onBackgroundEvent(async ({ type, detail }) => {
   const { notification, pressAction } = detail;
   if (type === EventType.PRESS) {
@@ -68,12 +66,12 @@ const App = () => {
       const apns = await messaging().getAPNSToken();
       // console.log('APNS TOKEN:', apns);
       const token = await messaging().getToken();
-      console.log('FCM Token:----', token);
+      // console.log('FCM Token:----', token);
       if (token) {
         store.dispatch(setFcmToken(token));
       }
     } catch (error) {
-      console.log('Error getting FCM token:', error);
+      // console.log('Error getting FCM token:', error);
     }
   };
 

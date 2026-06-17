@@ -186,8 +186,6 @@ const EmployeeVisitTracks = () => {
 
   const VisitData = trackData?.pages?.flatMap(page => page.data) || [];
 
-  console.log(VisitData, 'VisitData');
-
   const renderItems = data => {
     const item = data?.item;
     return (

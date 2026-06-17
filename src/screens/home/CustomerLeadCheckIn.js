@@ -46,6 +46,8 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useQuery } from '@tanstack/react-query';
 import { setAddContactVisitCheckOut } from '../../store/auth/authSlice';
 import { useAppDispatch } from '../../store/store';
+import {GOOGLE_MAPS_API_KEY} from '../../config';
+import {calculateDistance} from '../../utilities/Helpers';
 
 const CustomerLeadCheckIn = ({ route }) => {
   const isCheckIn = route?.params?.isCheckIn;
@@ -58,7 +60,6 @@ const CustomerLeadCheckIn = ({ route }) => {
   const [selectedCustomer, setSelectedCustomer] = useState(
     AddContactVisitCheckOut || null,
   );
-  console.log('Selected Customer:', selectedCustomer);
   const [leadActionData, setLeadActionData] = useState(
     AddContactVisitCheckOut || null,
   );
@@ -80,6 +81,13 @@ const CustomerLeadCheckIn = ({ route }) => {
   const [visitStatus, setVisitStatus] = useState('positive');
   const token = useAppSelector(state => state.auth.authData?.accessToken);
   const errorHandler = useErrorHandler();
+
+
+  const [locationModal, setLocationModal] = useState(false);
+  const [nearbyPlaces, setNearbyPlaces] = useState([]);
+  const [selectedPlace, setSelectedPlace] = useState(null);
+  const [currentAddress, setCurrentAddress] = useState('');
+  const [currentCoordsData, setCurrentCoordsData] = useState(null);
 
   useEffect(() => {
     if (customerRecord?.customer_id) {
@@ -311,10 +319,12 @@ const CustomerLeadCheckIn = ({ route }) => {
           const currentCoords = await getLocation(setIsCheckInLoading);
           checkInMutate({
             attet_dt: moment(dateTime).format('YYYY-MM-DD HH:mm:ss'),
-            latitude: currentCoords.latitude,
-            longitude: currentCoords.longitude,
+            latitude: selectedPlace?.latitude ? selectedPlace.latitude : currentCoords.latitude,
+            longitude: selectedPlace?.longitude ? selectedPlace.longitude : currentCoords.longitude,
             selectedCustomer: selectedCustomer?.id,
             reason_id: item.id,
+            address: selectedPlace?.address || '',
+            address_name: selectedPlace?.name || '',
           });
         }}
       >
@@ -425,13 +435,30 @@ const CustomerLeadCheckIn = ({ route }) => {
             remarks,
           });
         } else {
-          setVisible(true);
-          // await checkInMutate({
-          //   attet_dt: moment(dateTime).format('YYYY-MM-DD HH:mm:ss'),
-          //   latitude: currentCoords.latitude,
-          //   longitude: currentCoords.longitude,
-          //   selectedCustomer: selectedCustomer.id,
-          // });
+          const lat = currentCoords.latitude;
+          const lng = currentCoords.longitude;
+          const address = await getCurrentAddress(lat, lng);
+          setCurrentAddress(address);
+          setCurrentCoordsData({latitude: lat, longitude: lng});
+          const nearby = await getNearbyPlaces(lat, lng);
+           const formattedPlaces = nearby
+            .map(item => {
+              const placeLat = item.geometry?.location?.lat;
+              const placeLng = item.geometry?.location?.lng;
+              const distance = calculateDistance(lat, lng, placeLat, placeLng);
+              return {
+                id: item.place_id,
+                name: item.name,
+                address: item.vicinity,
+                latitude: placeLat,
+                longitude: placeLng,
+                distance,
+                
+              };
+            })
+            .sort((a, b) => a.distance - b.distance);
+          setNearbyPlaces(formattedPlaces);
+          setLocationModal(true);
         }
       } catch (error) {
         Toast.show({
@@ -450,6 +477,8 @@ const CustomerLeadCheckIn = ({ route }) => {
     longitude,
     selectedCustomer,
     reason_id,
+    address,
+    address_name,
   }) => {
     setIsCheckInLoading(true);
     try {
@@ -465,6 +494,7 @@ const CustomerLeadCheckIn = ({ route }) => {
               ? selectedCustomer
               : leadActionData?.id || '',
           reason_id,
+          address_name: `${address_name}${address ? `${address}` : ''}`,
         },
         token,
       );
@@ -472,7 +502,6 @@ const CustomerLeadCheckIn = ({ route }) => {
       setVisible(false);
       setIsCheckInLoading(false);
     } catch (error) {
-      console.log('Check-in error:--', error);
       setIsCheckInLoading(false);
       const message =
         error?.response?.data?.message ||
@@ -540,7 +569,6 @@ const CustomerLeadCheckIn = ({ route }) => {
         });
       }
     } catch (error) {
-      console.log('Check-in error:', error);
       setCheckOut(false);
       const message =
         error?.response?.data?.message || error?.message || 'Upload failed';
@@ -603,6 +631,44 @@ const CustomerLeadCheckIn = ({ route }) => {
         },
       );
     } catch (err) {}
+  };
+
+    const getNearbyPlaces = async (lat, lng) => {
+    try {
+      const response = await axios.get(
+        'https://maps.googleapis.com/maps/api/place/nearbysearch/json',
+        {
+          params: {
+            location: `${lat},${lng}`,
+            radius: 300,
+            key: GOOGLE_MAPS_API_KEY,
+          },
+        },
+      );
+      return response.data.results || [];
+    } catch (error) {
+      return [];
+    }
+  };
+  const getCurrentAddress = async (lat, lng) => {
+    try {
+      const geoRes = await axios.get(
+        'https://maps.googleapis.com/maps/api/geocode/json',
+        {
+          params: {
+            latlng: `${lat},${lng}`,
+            key: GOOGLE_MAPS_API_KEY,
+          },
+        },
+      );
+      const data = geoRes.data;
+      if (data.results && data.results.length > 0) {
+        return data.results[0].formatted_address;
+      }
+      return `${lat}, ${lng}`;
+    } catch (geoError) {
+      return `${lat}, ${lng}`;
+    }
   };
 
   return (
@@ -1105,6 +1171,71 @@ const CustomerLeadCheckIn = ({ route }) => {
           </View>
         </Pressable>
       </Modal>
+
+        <Modal
+        visible={locationModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setLocationModal(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontWeight: '600',
+                marginBottom: 15,
+              }}>
+              Select Location
+            </Text>
+            {/* Current Location */}
+            <TouchableOpacity
+              style={styles.visitReasonItem}
+              onPress={() => {
+                setSelectedPlace({
+                  address: currentAddress,
+                });
+                setSelectedPlace({
+                  address: currentAddress,
+                  latitude: currentCoordsData.latitude,
+                  longitude: currentCoordsData.longitude,
+                });
+                setLocationModal(false);
+                setVisible(true);
+              }}>
+              <Text style={{fontWeight: '600'}}>📍 Current Location</Text>
+              <Text style={{fontSize: 12, color: '#666'}}>
+                {currentAddress}
+              </Text>
+            </TouchableOpacity>
+            {/* Nearby Places */}
+            <FlatList
+              data={nearbyPlaces}
+              keyExtractor={item => item.id}
+              renderItem={({item}) => (
+                <TouchableOpacity
+                  style={styles.visitReasonItem}
+                  onPress={() => {
+                    setSelectedPlace({
+                      address: item.address,
+                      name: item.name,
+                      latitude: item.latitude,
+                      longitude: item.longitude,
+                    });
+                    setLocationModal(false);
+                    setVisible(true);
+                  }}>
+                  <Text style={{fontWeight: '600'}}>{item.name}</Text>
+                  <Text style={{fontSize: 12, color: '#666'}}>
+                    {item.address}
+                  </Text>
+                  <Text style={{fontSize: 12, color: '#666'}}>{item.distance.toFixed(2)} km away</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </View>
+      </Modal>
+
     </KeyboardAvoidingView>
   );
 };

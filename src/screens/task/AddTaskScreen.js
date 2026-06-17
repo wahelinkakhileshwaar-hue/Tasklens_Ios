@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Platform,
   Text,
-  ToastAndroid,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Feather from 'react-native-vector-icons/Feather';

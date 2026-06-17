@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -11,24 +11,24 @@ import {
   RefreshControl,
 } from 'react-native';
 import BackgroundScreen from '../../components/Custom/BackgroundScreen';
-import {heightPercentageToDP as hp} from 'react-native-responsive-screen';
-import {COLORS} from '../../utilities/Colors';
-import {textFonts} from '../../utilities/TypoGraphy';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { COLORS } from '../../utilities/Colors';
+import { textFonts } from '../../utilities/TypoGraphy';
 import LinearGradient from 'react-native-linear-gradient';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {useIsFocused, useNavigation} from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import Feather from 'react-native-vector-icons/Feather';
 import Entypo from 'react-native-vector-icons/Entypo';
 import ContactPickerModal from '../../components/Custom/ContactPickerModal';
-import {useInfiniteQuery} from '@tanstack/react-query';
-import {BaseURLAdmin} from '../../config';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { BaseURLAdmin } from '../../config';
 import axios from 'axios';
-import {useAppSelector} from '../../store/store';
-import {CompanyChat} from '../../components/Custom/SkeletonLoading';
+import { useAppSelector } from '../../store/store';
+import { CompanyChat } from '../../components/Custom/SkeletonLoading';
 import useErrorHandler from '../../hooks/useErrorHandler';
-import {NoData} from '../../components/Custom/NoData';
-import {useMutation} from '@tanstack/react-query';
-import {apiCallAdmin} from '../../utilities/Helpers';
+import { NoData } from '../../components/Custom/NoData';
+import { useMutation } from '@tanstack/react-query';
+import { apiCallAdmin } from '../../utilities/Helpers';
 import moment from 'moment';
 import Toast from 'react-native-toast-message';
 
@@ -37,7 +37,7 @@ const CompanyChatScreen = () => {
   const isFocused = useIsFocused();
   let debounceTimer;
   const token = useAppSelector(state => state.auth.authData?.accessToken);
-  const [activeTab, setActiveTab] = useState('Employees');
+  const [activeTab, setActiveTab] = useState('Chats');
   const [searchText, setSearchText] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -51,7 +51,7 @@ const CompanyChatScreen = () => {
     wait(2000).then(() => setRefreshing(false));
   }, []);
 
-  const fetchEmployeeData = async ({pageParam = 1}) => {
+  const fetchEmployeeData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
       `${BaseURLAdmin}/search?search=${searchText}&page=${pageParam}`,
       {
@@ -120,7 +120,7 @@ const CompanyChatScreen = () => {
     return () => clearTimeout(debounceTimer);
   }, [searchText]);
 
-  const fetchTopicListData = async ({pageParam = 1}) => {
+  const fetchTopicListData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
       `${BaseURLAdmin}/topicList?search=${searchText}&page=${pageParam}`,
       {
@@ -166,7 +166,7 @@ const CompanyChatScreen = () => {
   };
   const topicsList = topicData?.pages?.flatMap(page => page.data) || [];
 
-  const fetchChatListData = async ({pageParam = 1}) => {
+  const fetchChatListData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
       `${BaseURLAdmin}/chatList?search=${searchText}&page=${pageParam}`,
       {
@@ -237,13 +237,14 @@ const CompanyChatScreen = () => {
           <NoData title="No Data Here" subTitle="No Contact List Here" />
         ) : null
       }
-      renderItem={({item}) => (
+      renderItem={({ item }) => (
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => {
-            navigation.navigate('ChatScreen', {item, activeTab});
+            navigation.navigate('ChatScreen', { item, activeTab });
           }}
-          style={styles.row}>
+          style={styles.row}
+        >
           {item.profile_picture ? (
             <View
               style={{
@@ -253,27 +254,29 @@ const CompanyChatScreen = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginRight: 10,
-              }}>
+              }}
+            >
               <Image
-                source={{uri: item.profile_picture}}
-                style={[styles.avatar, {resizeMode: 'cover'}]}
+                source={{ uri: item.profile_picture }}
+                style={[styles.avatar, { resizeMode: 'cover' }]}
               />
               <View
                 style={[
                   styles.statusDot(item.status),
-                  {borderColor: 'white', borderWidth: 3},
+                  { borderColor: 'white', borderWidth: 3 },
                 ]}
               />
             </View>
           ) : (
             <LinearGradient
               colors={['#3a7bd5', '#3a3ed5']}
-              style={styles.avatar}>
+              style={styles.avatar}
+            >
               <Text style={styles.avatarText}>{item.emp_name?.charAt(0)}</Text>
               <View
                 style={[
                   styles.statusDot(item.status),
-                  {borderColor: 'white', borderWidth: 3},
+                  { borderColor: 'white', borderWidth: 3 },
                 ]}
               />
             </LinearGradient>
@@ -312,13 +315,14 @@ const CompanyChatScreen = () => {
           colors={[COLORS.primaryColor]}
         />
       }
-      renderItem={({item}) => (
+      renderItem={({ item }) => (
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => {
-            navigation.navigate('ChatScreen', {item, activeTab});
+            navigation.navigate('ChatScreen', { item, activeTab });
           }}
-          style={styles.row}>
+          style={styles.row}
+        >
           {item.profile_picture ? (
             <View
               style={{
@@ -328,32 +332,34 @@ const CompanyChatScreen = () => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginRight: 10,
-              }}>
+              }}
+            >
               <Image
-                source={{uri: item.profile_picture}}
-                style={[styles.avatar, {resizeMode: 'cover'}]}
+                source={{ uri: item.profile_picture }}
+                style={[styles.avatar, { resizeMode: 'cover' }]}
               />
               <View
                 style={[
                   styles.statusDot(item.status),
-                  {borderColor: 'white', borderWidth: 3},
+                  { borderColor: 'white', borderWidth: 3 },
                 ]}
               />
             </View>
           ) : (
             <LinearGradient
               colors={['#3a7bd5', '#3a3ed5']}
-              style={styles.avatar}>
+              style={styles.avatar}
+            >
               <Text style={styles.avatarText}>{item.emp_name?.charAt(0)}</Text>
               <View
                 style={[
                   styles.statusDot(item.status),
-                  {borderColor: 'white', borderWidth: 3},
+                  { borderColor: 'white', borderWidth: 3 },
                 ]}
               />
             </LinearGradient>
           )}
-          <View style={{flex: 1}}>
+          <View style={{ flex: 1 }}>
             <Text style={styles.name}>{item.emp_name}</Text>
             {item.last_msg && (
               <Text style={styles.subText}>{item.last_msg}</Text>
@@ -364,9 +370,10 @@ const CompanyChatScreen = () => {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: hp(0.5),
-                }}>
+                }}
+              >
                 <Entypo name="camera" size={13} color={COLORS.subTitle} />
-                <Text style={{color: COLORS.subTitle, fontSize: 13}}>
+                <Text style={{ color: COLORS.subTitle, fontSize: 13 }}>
                   Photo
                 </Text>
               </View>
@@ -406,17 +413,19 @@ const CompanyChatScreen = () => {
           <NoData title={'No Data Here'} subTitle={'No Topices List Here'} />
         )
       }
-      renderItem={({item}) => {
+      renderItem={({ item }) => {
         return (
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => {
-              navigation.navigate('ChatScreen', {item, activeTab});
+              navigation.navigate('ChatScreen', { item, activeTab });
             }}
-            style={styles.row}>
+            style={styles.row}
+          >
             <LinearGradient
               colors={['#3a7bd5', '#3a3ed5']}
-              style={styles.avatar}>
+              style={styles.avatar}
+            >
               <MaterialIcons name="groups" size={22} color={COLORS.white} />
             </LinearGradient>
             <View>
@@ -429,8 +438,8 @@ const CompanyChatScreen = () => {
     />
   );
 
-  const {isPending: isTopicAdd, mutate: topicAddMutate} = useMutation({
-    mutationFn: ({groupName}) =>
+  const { isPending: isTopicAdd, mutate: topicAddMutate } = useMutation({
+    mutationFn: ({ groupName }) =>
       apiCallAdmin(
         '/createTopic',
         {
@@ -442,7 +451,7 @@ const CompanyChatScreen = () => {
     onSuccess: res => {
       setModalVisible(false);
       refetchTopic();
-            Toast.show({
+      Toast.show({
         type: 'success',
         text1: `${res?.data?.message}`,
       });
@@ -452,7 +461,7 @@ const CompanyChatScreen = () => {
         error?.response?.data?.message ||
         error?.message ||
         'Something went wrong';
-           Toast.show({
+      Toast.show({
         type: 'error',
         text1: `${message}`,
       });
@@ -484,12 +493,14 @@ const CompanyChatScreen = () => {
           onPress={() => {
             setSearchText('');
             setActiveTab('Employees');
-          }}>
+          }}
+        >
           <Text
             style={[
               styles.tabText,
               activeTab === 'Employees' && styles.activeTabText,
-            ]}>
+            ]}
+          >
             Employees
           </Text>
           {/* <View style={styles.notificationNumber}>
@@ -506,12 +517,14 @@ const CompanyChatScreen = () => {
           onPress={() => {
             setSearchText('');
             setActiveTab('Chats');
-          }}>
+          }}
+        >
           <Text
             style={[
               styles.tabText,
               activeTab === 'Chats' && styles.activeTabText,
-            ]}>
+            ]}
+          >
             Chats
           </Text>
           {/* <View style={styles.notificationNumber}>
@@ -550,10 +563,16 @@ const CompanyChatScreen = () => {
           onChangeText={text => setSearchText(text)}
         />
       </View>
-      {isPending && searchListData.length === 0 && <CompanyChat />}
+      {/* {isPending && searchListData.length === 0 && <CompanyChat />} */}
 
-      {activeTab === 'Employees' && renderEmployees()}
-      {activeTab === 'Chats' && renderChats()}
+      {activeTab === 'Employees' && (
+        <>{isPending ? <CompanyChat /> : renderEmployees()}</>
+      )}
+
+      {activeTab === 'Chats' && (
+        <>{isChatPending ? <CompanyChat /> : renderChats()}</>
+      )}
+
       {activeTab === 'Topics' && renderTopics()}
 
       {/* Group Data Button */}
@@ -561,7 +580,8 @@ const CompanyChatScreen = () => {
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={() => setModalVisible(true)}
-          style={styles.floatingButton}>
+          style={styles.floatingButton}
+        >
           <Feather name="plus" size={24} color={COLORS.white} />
         </TouchableOpacity>
       )}
@@ -570,7 +590,7 @@ const CompanyChatScreen = () => {
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
         onConfirm={groupName => {
-          topicAddMutate({groupName});
+          topicAddMutate({ groupName });
         }}
         isLoading={isTopicAdd}
       />
@@ -579,18 +599,18 @@ const CompanyChatScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#F7F7F7'},
-  header: {backgroundColor: '#3F51B5', padding: 15},
-  headerTitle: {color: '#fff', fontSize: 18, fontWeight: 'bold'},
+  container: { flex: 1, backgroundColor: '#F7F7F7' },
+  header: { backgroundColor: '#3F51B5', padding: 15 },
+  headerTitle: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
 
   tabContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     backgroundColor: '#f2f2f2',
   },
-  tab: {paddingVertical: 12},
-  activeTab: {borderBottomWidth: 2, borderBottomColor: '#3F51B5'},
-  tabText: {fontSize: 16, fontWeight: '600'},
+  tab: { paddingVertical: 12 },
+  activeTab: { borderBottomWidth: 2, borderBottomColor: '#3F51B5' },
+  tabText: { fontSize: 16, fontWeight: '600' },
 
   search: {
     backgroundColor: '#f2f2f2',
@@ -629,9 +649,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: textFonts.sm.fontSize,
   },
-  name: {fontSize: 16, fontFamily: 'Poppins-SemiBold'},
-  subText: {color: '#A3A3A3', fontSize: 12},
-  time: {fontSize: 12, color: 'gray'},
+  name: { fontSize: 16, fontFamily: 'Poppins-SemiBold' },
+  subText: { color: '#A3A3A3', fontSize: 12 },
+  time: { fontSize: 12, color: 'gray' },
   headerContiner: {
     position: 'absolute',
     top: hp(8),
@@ -696,7 +716,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: -hp(3),
   },
-  notificationtext: {color: 'white', fontSize: 12},
+  notificationtext: { color: 'white', fontSize: 12 },
   floatingButton: {
     justifyContent: 'center',
     alignItems: 'center',

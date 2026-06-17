@@ -22,7 +22,7 @@ import Toast from 'react-native-toast-message';
 
 
 const apiCall = async (url, data, token = null) => {
-  console.log(data, 'payload Data:----');
+  // console.log(data, 'payload Data:----');
   const headers = {
     'Content-Type': 'application/json',
   };
@@ -532,5 +532,19 @@ export const formatNumber = (num) => {
   if(num === 100000) return (num / 100000).toFixed(1) + 'L';
   if(num === 1000) return (num / 1000).toFixed(1) + 'K';
   return num;
+};
+
+export const calculateDistance = (lat1, lon1, lat2, lon2) => {
+  const R = 1500; // Earth radius in KM
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in KM
 };
 
