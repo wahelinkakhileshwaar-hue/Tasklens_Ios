@@ -1,5 +1,5 @@
 import axios from 'axios';
-import {BaseURL, BaseURLAdmin} from '../config';
+import { BaseURL, BaseURLAdmin } from '../config';
 import {
   View,
   Alert,
@@ -9,17 +9,16 @@ import {
   Platform,
   useRef,
   DeviceEventEmitter,
-  RefreshControl
+  RefreshControl,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
-import {COLORS} from './Colors';
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { COLORS } from './Colors';
 import Geolocation from '@react-native-community/geolocation';
 import BackgroundService from 'react-native-background-actions';
 import notifee from '@notifee/react-native';
 import moment from 'moment';
 import Toast from 'react-native-toast-message';
-
 
 const apiCall = async (url, data, token = null) => {
   // console.log(data, 'payload Data:----');
@@ -126,8 +125,8 @@ export const requestLocationPermission = async () => {
             'Location Permission Required',
             'Location access is permanently denied. Please enable it from Settings.',
             [
-              {text: 'Cancel', style: 'cancel'},
-              {text: 'Go to Settings', onPress: () => Linking.openSettings()},
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Go to Settings', onPress: () => Linking.openSettings() },
             ],
           );
         } else {
@@ -149,8 +148,8 @@ export const requestLocationPermission = async () => {
           'Permission Required',
           'Please enable location access in settings.',
           [
-            {text: 'Go to Settings', onPress: () => Linking.openSettings()},
-            {text: 'Cancel', style: 'cancel'},
+            { text: 'Go to Settings', onPress: () => Linking.openSettings() },
+            { text: 'Cancel', style: 'cancel' },
           ],
         );
         return false;
@@ -166,10 +165,10 @@ export const openGmail = email => {
   if (email) {
     Linking.openURL(`mailto:${email}`);
   } else {
-        Toast.show({
-            type: 'error',
-            text1:'Email address not available',
-          });
+    Toast.show({
+      type: 'error',
+      text1: 'Email address not available',
+    });
   }
 };
 
@@ -178,15 +177,15 @@ export const openWhatsApp = number => {
     let phone = number.replace(/[^0-9]/g, '');
     Linking.openURL(`https://wa.me/${phone}`).catch(() =>
       Toast.show({
-            type: 'error',
-            text1: 'Unable to open WhatsApp',
-          })
+        type: 'error',
+        text1: 'Unable to open WhatsApp',
+      }),
     );
   } else {
-         Toast.show({
-            type: 'error',
-            text1:'Invalid phone number for WhatsApp',
-          })
+    Toast.show({
+      type: 'error',
+      text1: 'Invalid phone number for WhatsApp',
+    });
   }
 };
 
@@ -225,12 +224,12 @@ export const getStatusColor = status => {
 };
 
 export const filterss = [
-  {label: 'ALL', value: ''},
-  {label: 'Open', value: 'P'},
-  {label: 'In-Progress', value: 'IP'},
-  {label: 'Close-Win', value: 'CW'},
-  {label: 'Close-Loss', value: 'CL'},
-  {label: 'Near-By', value: 'NB'},
+  { label: 'ALL', value: '' },
+  { label: 'Open', value: 'P' },
+  { label: 'In-Progress', value: 'IP' },
+  { label: 'Close-Win', value: 'CW' },
+  { label: 'Close-Loss', value: 'CL' },
+  { label: 'Near-By', value: 'NB' },
 ];
 
 export const statusLabels = {
@@ -241,18 +240,18 @@ export const statusLabels = {
 };
 
 export const FILTERS = [
-  {label: 'Today', value: 'T', title: 'today'},
-  {label: 'Overdue', value: 'O', title: 'overdue'},
-  {label: 'Upcoming', value: 'U', title: 'upcoming'},
+  { label: 'Today', value: 'T', title: 'today' },
+  { label: 'Overdue', value: 'O', title: 'overdue' },
+  { label: 'Upcoming', value: 'U', title: 'upcoming' },
   // { label: 'More', value: 'M' },
 ];
 
 export const AllFILTERS = [
-  {label: 'All', value: 'AL'},
-  {label: 'Not Started', value: 'NS'},
-  {label: 'In-Progress', value: 'IP'},
-  {label: 'Completed', value: 'CO'},
-  {label: 'On Hold', value: 'OH'},
+  { label: 'All', value: 'AL' },
+  { label: 'Not Started', value: 'NS' },
+  { label: 'In-Progress', value: 'IP' },
+  { label: 'Completed', value: 'CO' },
+  { label: 'On Hold', value: 'OH' },
 ];
 
 // export const getPunchStatus = (punch_in, punch_out, leave, holiday) => {
@@ -357,10 +356,10 @@ export const formatTime = date => {
     .padStart(2, '0')}:${seconds.toString().padStart(2, '0')} ${ampm}`;
 };
 
-export const isPastDate = (dateStr) => {
+export const isPastDate = dateStr => {
   // dateStr format in your list is "DD-MMM-YYYY" (e.g. 22-Oct-2025)
-  const holidayDate = moment(dateStr, "DD-MMM-YYYY");
-  return holidayDate.isBefore(moment(), "day"); // true if before today
+  const holidayDate = moment(dateStr, 'DD-MMM-YYYY');
+  return holidayDate.isBefore(moment(), 'day'); // true if before today
 };
 
 let allLocationWatches = [];
@@ -430,20 +429,18 @@ export const isUpdateRequired = (current, latest) => {
 export const openAppStoreIOS = () => {
   const IOS_APP_ID = '6754060794'; // 🔴 replace with your real App Store ID
 
-  Linking.openURL(`itms-apps://apps.apple.com/app/id${IOS_APP_ID}`).catch(() => {
-    Linking.openURL(`https://apps.apple.com/app/id${IOS_APP_ID}`);
-  });
+  Linking.openURL(`itms-apps://apps.apple.com/app/id${IOS_APP_ID}`).catch(
+    () => {
+      Linking.openURL(`https://apps.apple.com/app/id${IOS_APP_ID}`);
+    },
+  );
 };
 
 export const checkIOSLocationPermission = async () => {
   if (Platform.OS !== 'ios') return { whenInUse: true, always: true };
 
-  const whenInUse = await check(
-    PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-  );
-  const always = await check(
-    PERMISSIONS.IOS.LOCATION_ALWAYS
-  );
+  const whenInUse = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+  const always = await check(PERMISSIONS.IOS.LOCATION_ALWAYS);
 
   return {
     whenInUse,
@@ -454,35 +451,26 @@ export const checkIOSLocationPermission = async () => {
 export const requestIOSLocationPermission = async () => {
   if (Platform.OS !== 'ios') return true;
 
-  let whenInUse = await check(
-    PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-  );
+  let whenInUse = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
 
   if (whenInUse === RESULTS.DENIED) {
-    whenInUse = await request(
-      PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
-    );
+    whenInUse = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
   }
 
   if (whenInUse !== RESULTS.GRANTED) {
     return false;
   }
 
-  let always = await check(
-    PERMISSIONS.IOS.LOCATION_ALWAYS
-  );
+  let always = await check(PERMISSIONS.IOS.LOCATION_ALWAYS);
 
   if (always === RESULTS.DENIED) {
-    always = await request(
-      PERMISSIONS.IOS.LOCATION_ALWAYS
-    );
+    always = await request(PERMISSIONS.IOS.LOCATION_ALWAYS);
   }
 
   // ⚠️ IMPORTANT:
   // If user selects "While Using", DO NOT fail
   return true;
 };
-
 
 export const handleBlockedLocationPermission = () => {
   Alert.alert(
@@ -491,7 +479,7 @@ export const handleBlockedLocationPermission = () => {
     [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Open Settings', onPress: openSettings },
-    ]
+    ],
   );
 };
 
@@ -511,14 +499,12 @@ export const openStore = () => {
   });
 };
 
-export const openWebsite = async (url) => {
+export const openWebsite = async url => {
   if (!url) {
     Alert.alert('Error', 'Website URL not available');
     return;
   }
-  const formattedUrl = url.startsWith('http')
-    ? url
-    : `https://${url}`;
+  const formattedUrl = url.startsWith('http') ? url : `https://${url}`;
   const supported = await Linking.canOpenURL(formattedUrl);
   if (supported) {
     await Linking.openURL(formattedUrl);
@@ -527,10 +513,10 @@ export const openWebsite = async (url) => {
   }
 };
 
-export const formatNumber = (num) => {
-  if(num === 10000000) return (num / 10000000).toFixed(1) + 'Cr';
-  if(num === 100000) return (num / 100000).toFixed(1) + 'L';
-  if(num === 1000) return (num / 1000).toFixed(1) + 'K';
+export const formatNumber = num => {
+  if (num === 10000000) return (num / 10000000).toFixed(1) + 'Cr';
+  if (num === 100000) return (num / 100000).toFixed(1) + 'L';
+  if (num === 1000) return (num / 1000).toFixed(1) + 'K';
   return num;
 };
 
@@ -548,3 +534,356 @@ export const calculateDistance = (lat1, lon1, lat2, lon2) => {
   return R * c; // Distance in KM
 };
 
+export const formatNumberCount = value => {
+  if (value == null || isNaN(value)) return '0';
+  if (value >= 1000000) {
+    return (value / 1000000).toFixed(1).replace('.0', '') + 'M';
+  }
+  if (value >= 1000) {
+    return (value / 1000).toFixed(1).replace('.0', '') + 'K';
+  }
+  return value.toString();
+};
+
+export const companyKeywords = [
+  'pvt',
+  'private',
+  'ltd',
+  'limited',
+  'llp',
+  'inc',
+  'corp',
+  'corporation',
+  'company',
+  'group',
+  'solutions',
+  'services',
+  'technology',
+  'technologies',
+  'software',
+  'systems',
+  'resources',
+  'consulting',
+  'consultants',
+  'infotech',
+  'automotive components',
+  'engineering',
+  'manufacturing',
+  'trading',
+  'export',
+  'import',
+  'distribution',
+  'supply',
+  'retail',
+  'wholesale',
+  'logistics',
+  'transportation',
+  'construction',
+  'real estate',
+  'property',
+  'development',
+  'finance',
+  'financial',
+  'banking',
+  'insurance',
+  'healthcare',
+  'medical',
+  'pharmaceutical',
+  'education',
+  'school',
+  'college',
+  'university',
+  'academy',
+  'research',
+  'media',
+  'marketing',
+  'advertising',
+  'digital',
+  'communications',
+  'telecom',
+  'energy',
+  'power',
+  'oil',
+  'gas',
+  'renewable',
+  'consultancy',
+
+  // Additional Keywords
+  'enterprise',
+  'enterprises',
+  'industries',
+  'industry',
+  'manufacturers',
+  'manufacturer',
+  'exports',
+  'exporters',
+  'imports',
+  'importers',
+  'traders',
+  'distributors',
+  'distributor',
+  'supplier',
+  'suppliers',
+  'dealer',
+  'dealers',
+  'agency',
+  'agencies',
+  'products',
+  'tools',
+  'machines',
+  'equipment',
+  'fabrication',
+  'metals',
+  'steel',
+  'plastics',
+  'packaging',
+
+  // IT / Digital
+  'digital',
+  'media',
+  'marketing',
+  'web',
+  'network',
+  'networks',
+  'communications',
+  'telecom',
+  'it solutions',
+
+  // Construction
+  'construction',
+  'builder',
+  'builders',
+  'developer',
+  'developers',
+  'infrastructure',
+
+  // Finance
+  'finance',
+  'financial',
+  'capital',
+  'investments',
+
+  // Healthcare
+  'healthcare',
+  'hospital',
+  'hospitals',
+  'clinic',
+  'clinics',
+  'medical',
+  'pharma',
+  'pharmaceuticals',
+
+  // Education
+  'academy',
+  'school',
+  'college',
+  'university',
+  'institute',
+
+  // Retail
+  'store',
+  'stores',
+  'mart',
+  'shop',
+  'outlet',
+
+  'associates',
+  'association',
+  'partners',
+  'partnership',
+  'venture',
+  'ventures',
+  'international',
+  'global',
+  'worldwide',
+  'trading',
+  'corporate',
+  'business',
+
+  'm/s',
+  'ms.',
+  '& co',
+  'and co',
+  '& sons',
+  'and sons',
+  'bros',
+  'brothers',
+  'opc',
+ 'tech',
+   'softech', 
+   'digital',
+    'matrix',
+     'botz', 
+     'cloud',
+      'labs', 
+      'studio', 
+];
+
+export const designationKeywords = [
+  'manager',
+  'senior manager',
+  'general manager',
+  'project manager',
+  'production manager',
+  'sales manager',
+  'assistant manager',
+  'director',
+  'managing director',
+  'ceo',
+  'co-founder',
+  'founder',
+  'chief executive officer',
+  'chief technology officer',
+  'cto',
+  'coo',
+  'cfo',
+  'vice president',
+  'senior vice president',
+  'vp',
+  'c.e.o',
+  'head',
+  'head of sales',
+  'head of marketing',
+  'business development',
+  'business development manager',
+  'senior business development manager',
+  'account manager',
+  'key account manager',
+  'senior key account manager',
+  'sales',
+  'sales partner',
+  'sales executive',
+  'sales officer',
+  'purchase',
+  'purchase officer',
+  'purchase executive',
+  'consultant',
+  'business consultant',
+  'partner',
+  'officer',
+  'executive',
+  'engineer',
+  'architect',
+  'analyst',
+  'lead',
+  'assistant',
+  'Engineer sales',
+  'md',
+  'gm marketing',
+  'managing director',
+  'managing partner',
+  'director of operations',
+  'operations manager',
+  'chief operating officer',
+  'managing editor',
+  'ceo sales',
+  'coo operations',
+  'cto technology',
+  'export department',
+  'import department',
+  'production head',
+  'quality assurance manager',
+  'quality control manager',
+  'hr manager',
+  'human resources manager',
+  'recruitment manager',
+  'training manager',
+  'marketing manager',
+  'digital marketing manager',
+  'social media manager',
+  'content manager',
+  'brand manager',
+  'product manager',
+  'project coordinator',
+  'project lead',
+  'project director',
+  'program manager',
+  'program director',
+  'business analyst',
+  'data analyst',
+  'financial analyst',
+  'research analyst',
+  'strategic analyst',
+  'operations analyst',
+  'sales analyst',
+  'marketing analyst',
+  'customer service manager',
+  'customer support manager',
+  'client services manager',
+  'customer success manager',
+  'client success manager',
+  'customer experience manager',
+  'client experience manager',
+  'customer relations manager',
+  'client support engineer',
+  'client relations manager',
+  'account executive',
+  'account coordinator',
+  'account supervisor',
+  'account director',
+  'account strategist',
+  'account consultant',
+  'account specialist',
+  'territory manager',
+  'regional manager',
+  'area manager',
+  'bussiness development executive',
+  'business development officer',
+  'business development associate',
+  'business development coordinator',
+  'bussiness coordinator',
+  'business development director',
+  'business development consultant',
+  'bussiness consultant',
+  'business development specialist',
+  'business development strategist',
+  'duputy manager',
+  'assistant director',
+  'assistant vice president',
+];
+
+export const requestMicPermission = async () => {
+  try {
+    const result = await request(PERMISSIONS.IOS.MICROPHONE);
+
+    switch (result) {
+      case RESULTS.GRANTED:
+        return true;
+
+      case RESULTS.DENIED:
+        Alert.alert(
+          'Microphone Permission',
+          'Please allow microphone access to send voice messages.',
+        );
+        return false;
+
+      case RESULTS.BLOCKED:
+        Alert.alert(
+          'Microphone Permission Required',
+          'Microphone permission is blocked. Please enable it from Settings.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Open Settings',
+              onPress: () => openSettings(),
+            },
+          ],
+        );
+        return false;
+
+      default:
+        Alert.alert(
+          'Microphone Permission',
+          'Microphone permission is required.',
+        );
+        return false;
+    }
+  } catch (error) {
+    console.log('Microphone permission error:', error);
+    Alert.alert(
+      'Error',
+      'Unable to request microphone permission.',
+    );
+    return false;
+  }
+};

@@ -41,6 +41,7 @@ import CustomSelectCompanyDropdown from '../../../components/CustomSelectCompany
 import Toast from 'react-native-toast-message';
 import { useQuery } from '@tanstack/react-query';
 import { CommonActions } from '@react-navigation/native';
+import VoiceInputButton from '../../../components/Custom/VoiceInputButton';
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const websiteRegex = /^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/;
@@ -909,7 +910,16 @@ const AddContact = ({ route }) => {
                                   maxLength={
                                     key === 'mobileNumber' ? 13 : undefined
                                   }
+                                  multiline={key === 'remarks' ? true : false}
                                 />
+                                {key === 'remarks' && (
+                                  <VoiceInputButton
+                                    value={form.remarks}
+                                    onChangeText={text => {
+                                      setForm(prev => ({ ...prev, remarks: text }));
+                                    }}
+                                  />
+                                )}
                               </View>
                               {errors[key] && (
                                 <Text style={styles.errorText}>

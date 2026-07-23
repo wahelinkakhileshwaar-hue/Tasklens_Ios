@@ -42,6 +42,7 @@ import CustomSelectDropdown from '../../../components/Custom/CustomSelectDropDow
 import ErrorHandler from '../../../utilities/ErrorHandler';
 import DateTimePickerModal from '../../../components/Custom/DateTimePickerModal';
 import Toast from 'react-native-toast-message';
+import VoiceInputButton from '../../../components/Custom/VoiceInputButton';
 
 const AddReimbursementScreen = ({ route }) => {
   const expensesData = route?.params?.item;
@@ -768,6 +769,11 @@ const AddReimbursementScreen = ({ route }) => {
                   isReason={true}
                   maxLength={180}
                   isStyle={true}
+                />
+                <VoiceInputButton
+                  value={form.note}
+                  onChangeText={val => handleInputChange('note', val)}
+                  style={{ top: 23 }}
                 />
                 <ErrorMessage message={errors.note} />
               </View>

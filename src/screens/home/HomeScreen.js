@@ -64,6 +64,7 @@ import {
   clearAll,
 } from '../../native/useNativeLocation';
 import SocketService from '../../components/socketService';
+import { formatNumberCount } from '../../utilities/Helpers';
 
 const HomeScreen = () => {
   const dispatch = useAppDispatch();
@@ -210,8 +211,7 @@ const HomeScreen = () => {
           });
         }
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {
@@ -342,12 +342,10 @@ const HomeScreen = () => {
         try {
           await syncPendingLocations();
           checkDeviceStatus(sendToBackend);
-        } catch (e) {
-        }
+        } catch (e) {}
         BackgroundFetch.finish(taskId);
       },
-      error => {
-      },
+      error => {},
     );
   };
 
@@ -459,7 +457,7 @@ const HomeScreen = () => {
         deviceBrand: brand,
         deviceModal: model,
       }));
-      
+
       return apiCall(
         '/iosTracking',
         {
@@ -469,7 +467,7 @@ const HomeScreen = () => {
       );
     },
 
-    onSuccess: res => { 
+    onSuccess: res => {
       if (res?.data?.ids?.length) {
         markLocationsSynced(res?.data?.ids);
       } else {
@@ -514,7 +512,7 @@ const HomeScreen = () => {
 
   const handleCheckIn = async () => {
     const alertMessage =
-      'TaskLens collects location data to mark attendance, track field activities, and ensure accurate reporting — even when the app is closed or not in use. Tracking starts only after you Check-In and stops automatically after Check-Out. Important: Do not force-close or swipe away the app from the recent apps screen while checked in, as location tracking may stop. '
+      'TaskLens collects location data to mark attendance, track field activities, and ensure accurate reporting — even when the app is closed or not in use. Tracking starts only after you Check-In and stops automatically after Check-Out. Important: Do not force-close or swipe away the app from the recent apps screen while checked in, as location tracking may stop. ';
     const proceed = await AuthenticationRequestPermission(alertMessage);
     if (!proceed) return;
     const granted = await requestLocationPermissions();
@@ -985,7 +983,7 @@ const HomeScreen = () => {
                     { textAlign: 'center' },
                   ]}
                 >
-                  {totalDueLeadActions}
+                  {formatNumberCount(totalDueLeadActions)}
                 </Text>
                 <Text style={styles.label}>{'Due Actions'}</Text>
               </TouchableOpacity>
@@ -1004,9 +1002,9 @@ const HomeScreen = () => {
                     { color: '#7d2ae8', textAlign: 'center' },
                   ]}
                 >
-                  {`${leadWinLost?.win_leads ?? 0}/${
-                    leadWinLost?.total_leads ?? 0
-                  }`}
+                  {`${formatNumberCount(
+                    leadWinLost?.win_leads ?? 0,
+                  )}/${formatNumberCount(leadWinLost?.total_leads ?? 0)}`}
                 </Text>
                 <Text style={styles.label}>{'Leads Win'}</Text>
               </TouchableOpacity>
@@ -1022,9 +1020,9 @@ const HomeScreen = () => {
                 <Text
                   style={[styles.value, { color: 'red', textAlign: 'center' }]}
                 >
-                  {`${leadWinLost?.lost_leads ?? 0}/${
-                    leadWinLost?.total_leads ?? 0
-                  }`}
+                  {`${formatNumberCount(
+                    leadWinLost?.lost_leads ?? 0,
+                  )}/${formatNumberCount(leadWinLost?.total_leads ?? 0)}`}
                 </Text>
                 <Text style={[styles.label]}>{'Leads Lost'}</Text>
               </TouchableOpacity>

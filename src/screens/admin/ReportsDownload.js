@@ -217,11 +217,6 @@ const ReportsDownload = ({ route }) => {
     }
   }, [isError, error, isFocused]);
 
-  // useEffect(() => {
-  //   if (selectedOption?.id && form?.startDate && form?.endDate && Key) {
-  //     reportsDownloadMutate();
-  //   }
-  // }, [selectedOption?.id, form?.startDate, form?.endDate, Key, selected]);
   const AccountType = useAppSelector(
     state => state.auth.authData?.account_type,
   );
@@ -239,21 +234,34 @@ const ReportsDownload = ({ route }) => {
         authorization: token ? `Bearer ${token}` : '',
       },
     });
-    return {
-      data:
-        AccountType === 'T'
-          ? response.data?.searchResults
-          : response.data?.data ?? [],
-      nextPage: response.data?.data?.length > 0 ? pageParam + 1 : undefined,
-    };
+    const list =
+    AccountType === 'T'
+      ? response.data?.searchResults || []
+      : response.data?.data || [];
+
+  return {
+    data: list,
+    currentPage: response.data?.page,
+    totalPages: response.data?.totalPages ? response.data?.totalPages : response.data?.limit,
+  };
   };
 
-  const { data, isFetchingNextPage, fetchNextPage, hasNextPage } =
-    useInfiniteQuery({
-      queryKey: ['data', search, token],
-      queryFn: fetchEmployeeListData,
-      getNextPageParam: lastPage => lastPage.nextPage,
-    });
+const {
+  data,
+  isFetchingNextPage,
+  fetchNextPage,
+  hasNextPage,
+  isLoading: isEmployeeDataLoading,
+  refetch: refetchEmployeeData,
+} = useInfiniteQuery({
+  queryKey: ['data', search, token],
+  queryFn: fetchEmployeeListData,
+  getNextPageParam: lastPage => {
+    return lastPage.currentPage < lastPage.totalPages
+      ? lastPage.currentPage + 1
+      : undefined;
+  },
+});
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -262,6 +270,12 @@ const ReportsDownload = ({ route }) => {
   };
 
   const employeeData = data?.pages?.flatMap(page => page.data) || [];
+
+    useEffect(() => {
+      if (isFocused) {
+        refetchEmployeeData();
+      }
+    }, [isFocused]);
 
   return (
     <View style={styles.container}>
@@ -386,7 +400,7 @@ const ReportsDownload = ({ route }) => {
                       isDepartment={false}
                       onSearch={setSearch}
                       onEndReached={loadMore}
-                      loading={isFetchingNextPage}
+                       loading={isEmployeeDataLoading}
                       search={search}
                       isEmployee={true}
                       isReports={true}

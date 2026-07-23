@@ -72,12 +72,14 @@ import AddOrderItem from '../screens/admin/services/AddOrderItem';
 import ViewOrderList from '../screens/admin/services/ViewOrderList';
 import AddBranch from '../screens/branchMaster/AddBranch';
 import ViewBranches from '../screens/branchMaster/ViewBranches';
+import AddContactViaScan from '../screens/services/AddContactViaScan';
+import {navigationRef} from './../components/NavigationService';
 
 const Stack = createNativeStackNavigator();
 
 const StackNavigation = () => {
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <Stack.Navigator
         initialRoute="SplashScreen"
         screenOptions={{headerShown: false}}>
@@ -211,6 +213,7 @@ const StackNavigation = () => {
         <Stack.Screen name="ViewOrderList" component={ViewOrderList} />
         <Stack.Screen name="AddBranch" component={AddBranch} />
         <Stack.Screen name="ViewBranches" component={ViewBranches} />
+        <Stack.Screen name="AddContactViaScan" component={AddContactViaScan} />
       </Stack.Navigator>
     </NavigationContainer>
   );

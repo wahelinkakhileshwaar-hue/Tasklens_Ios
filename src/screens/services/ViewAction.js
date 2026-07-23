@@ -138,15 +138,21 @@ const ViewAction = ({ route }) => {
   const fetchEmployeeListData = async ({ pageParam = 1, queryKey }) => {
     const [_key, search, token] = queryKey;
     const endpoint = `${BaseURLAdmin}/myTeam?page=${pageParam}&search=${search}`;
+    console.log(endpoint, 'endpoint');
     const response = await axios.get(endpoint, {
       headers: {
         'Content-Type': 'application/json',
         authorization: token ? `Bearer ${token}` : '',
       },
     });
+    const list =
+      AccountType === 'T'
+        ? response.data?.searchResults || []
+        : response.data?.data || [];
     return {
-      data: response.data?.searchResults ?? [],
-      nextPage: response.data?.data?.length > 0 ? pageParam + 1 : undefined,
+      data: list,
+      currentPage: response.data?.page,
+      totalPages: response.data?.totalPages ? response.data?.totalPages : response.data?.limit,
     };
   };
 
@@ -155,10 +161,16 @@ const ViewAction = ({ route }) => {
     isFetchingNextPage: isFetchingNextPageEmployee,
     fetchNextPage: fetchNextPageEmployee,
     hasNextPage: hasNextPageEmployee,
+    isLoading: isEmployeeDataLoading,
+    refetch: refetchEmployeeData,
   } = useInfiniteQuery({
     queryKey: ['data', search, token],
     queryFn: fetchEmployeeListData,
-    getNextPageParam: lastPage => lastPage.nextPage,
+    getNextPageParam: lastPage => {
+      return lastPage.currentPage < lastPage.totalPages
+        ? lastPage.currentPage + 1
+        : undefined;
+    },
   });
 
   const loadMores = () => {
@@ -423,7 +435,7 @@ const ViewAction = ({ route }) => {
             isDepartment={false}
             onSearch={setSearch}
             onEndReached={loadMores}
-            loading={isFetchingNextPageEmployee}
+            loading={isEmployeeDataLoading}
             search={search}
             isEmployee={true}
             isAdminTask={true}

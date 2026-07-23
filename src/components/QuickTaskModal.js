@@ -44,6 +44,7 @@ import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import { launchCamera } from 'react-native-image-picker';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import { BaseURL } from '../config';
+import VoiceInputButton from './Custom/VoiceInputButton';
 
 const QuickTaskModal = ({
   modalVisible,
@@ -758,10 +759,24 @@ const QuickTaskModal = ({
                     paddingLeft: hp(1),
                     fontSize: hp(1.7),
                     color: COLORS.black,
+                    paddingLeft: hp(6),
                   },
                 ]}
                 placeholderTextColor={COLORS.subTitle}
                 maxLength={250}
+              />
+              <VoiceInputButton
+                value={text}
+                onChangeText={text => setText(text)}
+                style={{
+                  left: 2,
+                  top: 1,
+                  borderRadius: 20,
+                  height: hp(5),
+                  width: hp(5),
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
               />
               <TouchableOpacity
                 activeOpacity={0.9}

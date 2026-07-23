@@ -41,7 +41,12 @@ const CustomSelectDropdown = ({
     onSelect(item);
     setVisible(false);
   };
-  // console.log(selectedValue?.name,'selectedValue');
+  
+  const duplicateItems = data.filter(
+  (item, index, arr) =>
+    arr.findIndex(x => x.id === item.id) !== index
+);
+
   const renderFooter = () => {
     if (!loading) return null;
     return (

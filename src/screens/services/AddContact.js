@@ -49,6 +49,7 @@ import CustomSelectDropdown from '../../components/Custom/CustomSelectDropDown';
 import CustomSelectCompanyDropdown from '../../components/CustomSelectCompanyDropDown';
 import { BaseURLAdmin } from '../../config';
 import Toast from 'react-native-toast-message';
+import VoiceInputButton from '../../components/Custom/VoiceInputButton';
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const websiteRegex = /^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,}(:\d+)?(\/.*)?$/;
@@ -69,12 +70,18 @@ const AddContact = ({ route }) => {
   const [companyId, setCompanyId] = useState('');
   const [isFetchContact, setIsFetchContact] = useState(false);
   const [isAlertVisible, setIsAlertVisible] = useState(false);
+  const [selectEmployee, setSelectEmployee] = useState(
+    fetchedData?.assigned_to,
+  );
+  const [searchEmployee, setSearchEmployee] = useState('');
   const [searchCountry, setSearchCountry] = useState('');
   const [locationLatLog, setLocationLatLog] = useState({
     latitude: '',
     longitude: '',
   });
-
+  const AccountType = useAppSelector(
+    state => state.auth.authData?.account_type,
+  );
   const [searchCompany, setSearchCompany] = useState('');
   const [search, setSearch] = useState('');
   const [form, setForm] = useState({
@@ -330,13 +337,12 @@ const AddContact = ({ route }) => {
     formData.append('city', selected?.id);
     formData.append('notes', (form.remarks || '').trim());
     formData.append('address', form.address);
-
+    formData.append('assigned_to', selectEmployee || '');
     // Use fresh location; also include `log` for backward-compat
     formData.append('lat', String(location.latitude));
     formData.append('lng', String(location.longitude)); // <-- preferred
     formData.append('log', String(location.longitude)); // <-- keep if backend still expects 'log'
     formData.append('country_id', selectedCountry?.id || '101');
-
     try {
       const response = await axios.post(`${BaseURL}/addContact`, formData, {
         headers: {
@@ -361,7 +367,9 @@ const AddContact = ({ route }) => {
 
   const fetchCityListData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
-      `${BaseURL}/dropdown/cities?page=${pageParam}&search=${search}&country_id=${selectedCountry?.id || ''}`,
+      `${BaseURL}/dropdown/cities?page=${pageParam}&search=${search}&country_id=${
+        selectedCountry?.id || ''
+      }`,
       {
         headers: {
           'Content-Type': 'application/json',
@@ -381,7 +389,7 @@ const AddContact = ({ route }) => {
     isFetchingNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['data', search,selectedCountry?.id],
+    queryKey: ['data', search, selectedCountry?.id],
     queryFn: fetchCityListData,
     getNextPageParam: (lastPage, allPages) => {
       const total = lastPage?.data?.totalRecord ?? 0;
@@ -399,11 +407,11 @@ const AddContact = ({ route }) => {
     }
   }, [isFocused]);
 
-    useEffect(() => {
-      if (selectedCountry?.id) {
-        refetch();
-      }
-    }, [selectedCountry?.id]);
+  useEffect(() => {
+    if (selectedCountry?.id) {
+      refetch();
+    }
+  }, [selectedCountry?.id]);
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -455,7 +463,7 @@ const AddContact = ({ route }) => {
           name: companyDetails?.data?.city_nm,
         });
       }
-        if (companyDetails?.data?.country) {
+      if (companyDetails?.data?.country) {
         setSelectedCountry({
           id: companyDetails?.data?.country,
           name: companyDetails?.data?.country_nm,
@@ -679,6 +687,67 @@ const AddContact = ({ route }) => {
   };
   const countryList =
     countryData?.pages?.flatMap(page => page.data.results) || [];
+
+  const fetchEmployeeListData = async ({ pageParam = 1, queryKey }) => {
+    const [_key, searchEmployee, token] = queryKey;
+    const endpoint =
+      AccountType === 'T'
+        ? `${BaseURLAdmin}/myTeam?page=${pageParam}&search=${
+            searchEmployee || ''
+          }`
+        : `${BaseURLAdmin}/allEmp?page=${pageParam}&search=${
+            searchEmployee || ''
+          }`;
+    const response = await axios.get(endpoint, {
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: token ? `Bearer ${token}` : '',
+      },
+    });
+    const list =
+      AccountType === 'T'
+        ? response.data?.searchResults || []
+        : response.data?.data || [];
+
+    return {
+      data: list,
+      currentPage: response.data?.page,
+      totalPages: response.data?.totalPages
+        ? response.data?.totalPages
+        : response.data?.limit,
+    };
+  };
+
+  const {
+    data: employeData,
+    isFetchingNextPage: isFetchingNextPageEmployee,
+    fetchNextPage: isFetchNextPageEmployee,
+    hasNextPage: hasNextPageEmployee,
+    isLoading: isEmployeeDataLoading,
+    refetch: refetchEmployeeData,
+  } = useInfiniteQuery({
+    queryKey: ['data', searchEmployee, token],
+    queryFn: fetchEmployeeListData,
+    getNextPageParam: lastPage => {
+      return lastPage.currentPage < lastPage.totalPages
+        ? lastPage.currentPage + 1
+        : undefined;
+    },
+  });
+
+  const loadMoreEmployee = () => {
+    if (hasNextPageEmployee && !isFetchingNextPageEmployee) {
+      isFetchNextPageEmployee();
+    }
+  };
+
+  useEffect(() => {
+    if (isFocused) {
+      refetchEmployeeData();
+    }
+  }, [isFocused]);
+
+  const employeeData = employeData?.pages?.flatMap(page => page.data) || [];
 
   return (
     <View style={styles.container}>
@@ -969,6 +1038,35 @@ const AddContact = ({ route }) => {
                       )}
                     </View>
 
+                    {AccountType !== 'E' && (
+                      <View style={{ marginBottom: 10 }}>
+                        <Text
+                          style={{
+                            color: 'black',
+                            fontFamily: 'Poppins-Medium',
+                            fontSize: 13,
+                            marginBottom: hp(0.5),
+                          }}
+                        >
+                          Assign To
+                        </Text>
+                        <CustomSelectDropdown
+                          data={employeeData}
+                          selectedValue={selectEmployee}
+                          onSelect={item => setSelectEmployee(item?.id)}
+                          placeholder="Select Employee"
+                          isShift={false}
+                          isDepartment={false}
+                          onSearch={setSearchEmployee}
+                          onEndReached={loadMoreEmployee}
+                          loading={isEmployeeDataLoading}
+                          search={searchEmployee}
+                          isEmployee={true}
+                          isReports={true}
+                        />
+                      </View>
+                    )}
+
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <View style={{ marginBottom: hp(1.2), flex: 1 }}>
                         <Text
@@ -1001,7 +1099,7 @@ const AddContact = ({ route }) => {
                           </Text>
                         )}
                       </View>
-                      <View style={{ marginBottom: hp(1.2) ,flex:1}}>
+                      <View style={{ marginBottom: hp(1.2), flex: 1 }}>
                         <Text
                           style={{
                             color: 'black',
@@ -1055,6 +1153,15 @@ const AddContact = ({ route }) => {
                               onChangeText={text => handleChange(key, text)}
                               multiline={key === 'remarks' ? true : false}
                             />
+                            {key === 'remarks' && (
+                              <VoiceInputButton
+                                value={form.remarks}
+                                onChangeText={text => {
+                                  setForm(prev => ({ ...prev, remarks: text }));
+                                }}
+                                style={{top:0}}
+                              />
+                            )}
                           </View>
                           {errors[key] && (
                             <Text style={styles.errorText}>{errors[key]}</Text>

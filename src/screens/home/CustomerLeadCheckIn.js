@@ -46,8 +46,9 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import { useQuery } from '@tanstack/react-query';
 import { setAddContactVisitCheckOut } from '../../store/auth/authSlice';
 import { useAppDispatch } from '../../store/store';
-import {GOOGLE_MAPS_API_KEY} from '../../config';
-import {calculateDistance} from '../../utilities/Helpers';
+import { GOOGLE_MAPS_API_KEY } from '../../config';
+import { calculateDistance } from '../../utilities/Helpers';
+import VoiceInputButton from '../../components/Custom/VoiceInputButton';
 
 const CustomerLeadCheckIn = ({ route }) => {
   const isCheckIn = route?.params?.isCheckIn;
@@ -81,7 +82,6 @@ const CustomerLeadCheckIn = ({ route }) => {
   const [visitStatus, setVisitStatus] = useState('positive');
   const token = useAppSelector(state => state.auth.authData?.accessToken);
   const errorHandler = useErrorHandler();
-
 
   const [locationModal, setLocationModal] = useState(false);
   const [nearbyPlaces, setNearbyPlaces] = useState([]);
@@ -319,8 +319,12 @@ const CustomerLeadCheckIn = ({ route }) => {
           const currentCoords = await getLocation(setIsCheckInLoading);
           checkInMutate({
             attet_dt: moment(dateTime).format('YYYY-MM-DD HH:mm:ss'),
-            latitude: selectedPlace?.latitude ? selectedPlace.latitude : currentCoords.latitude,
-            longitude: selectedPlace?.longitude ? selectedPlace.longitude : currentCoords.longitude,
+            latitude: selectedPlace?.latitude
+              ? selectedPlace.latitude
+              : currentCoords.latitude,
+            longitude: selectedPlace?.longitude
+              ? selectedPlace.longitude
+              : currentCoords.longitude,
             selectedCustomer: selectedCustomer?.id,
             reason_id: item.id,
             address: selectedPlace?.address || '',
@@ -439,9 +443,9 @@ const CustomerLeadCheckIn = ({ route }) => {
           const lng = currentCoords.longitude;
           const address = await getCurrentAddress(lat, lng);
           setCurrentAddress(address);
-          setCurrentCoordsData({latitude: lat, longitude: lng});
+          setCurrentCoordsData({ latitude: lat, longitude: lng });
           const nearby = await getNearbyPlaces(lat, lng);
-           const formattedPlaces = nearby
+          const formattedPlaces = nearby
             .map(item => {
               const placeLat = item.geometry?.location?.lat;
               const placeLng = item.geometry?.location?.lng;
@@ -453,7 +457,6 @@ const CustomerLeadCheckIn = ({ route }) => {
                 latitude: placeLat,
                 longitude: placeLng,
                 distance,
-                
               };
             })
             .sort((a, b) => a.distance - b.distance);
@@ -633,7 +636,7 @@ const CustomerLeadCheckIn = ({ route }) => {
     } catch (err) {}
   };
 
-    const getNearbyPlaces = async (lat, lng) => {
+  const getNearbyPlaces = async (lat, lng) => {
     try {
       const response = await axios.get(
         'https://maps.googleapis.com/maps/api/place/nearbysearch/json',
@@ -847,14 +850,26 @@ const CustomerLeadCheckIn = ({ route }) => {
                     gap: hp(1),
                   }}
                 >
-                  <TextInput
-                    style={styles.locationInput}
-                    placeholder={'✏️ Enter Remarks'}
-                    placeholderTextColor={COLORS.subTitle}
-                    value={remarks}
-                    onChangeText={setRemarks}
-                    multiline
-                  />
+                  <View style={{ flex: 1 }}>
+                    <TextInput
+                      style={styles.locationInput}
+                      placeholder={'✏️ Enter Remarks'}
+                      placeholderTextColor={COLORS.subTitle}
+                      value={remarks}
+                      onChangeText={setRemarks}
+                      multiline
+                    />
+                    <VoiceInputButton
+                      value={remarks}
+                      onChangeText={text => {
+                        setRemarks(text);
+                      }}
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                      }}
+                    />
+                  </View>
                   <TouchableOpacity
                     activeOpacity={0.7}
                     style={{
@@ -1172,11 +1187,12 @@ const CustomerLeadCheckIn = ({ route }) => {
         </Pressable>
       </Modal>
 
-        <Modal
+      <Modal
         visible={locationModal}
         transparent
         animationType="slide"
-        onRequestClose={() => setLocationModal(false)}>
+        onRequestClose={() => setLocationModal(false)}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text
@@ -1184,7 +1200,8 @@ const CustomerLeadCheckIn = ({ route }) => {
                 fontSize: 16,
                 fontWeight: '600',
                 marginBottom: 15,
-              }}>
+              }}
+            >
               Select Location
             </Text>
             {/* Current Location */}
@@ -1201,9 +1218,10 @@ const CustomerLeadCheckIn = ({ route }) => {
                 });
                 setLocationModal(false);
                 setVisible(true);
-              }}>
-              <Text style={{fontWeight: '600'}}>📍 Current Location</Text>
-              <Text style={{fontSize: 12, color: '#666'}}>
+              }}
+            >
+              <Text style={{ fontWeight: '600' }}>📍 Current Location</Text>
+              <Text style={{ fontSize: 12, color: '#666' }}>
                 {currentAddress}
               </Text>
             </TouchableOpacity>
@@ -1211,7 +1229,7 @@ const CustomerLeadCheckIn = ({ route }) => {
             <FlatList
               data={nearbyPlaces}
               keyExtractor={item => item.id}
-              renderItem={({item}) => (
+              renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.visitReasonItem}
                   onPress={() => {
@@ -1223,19 +1241,21 @@ const CustomerLeadCheckIn = ({ route }) => {
                     });
                     setLocationModal(false);
                     setVisible(true);
-                  }}>
-                  <Text style={{fontWeight: '600'}}>{item.name}</Text>
-                  <Text style={{fontSize: 12, color: '#666'}}>
+                  }}
+                >
+                  <Text style={{ fontWeight: '600' }}>{item.name}</Text>
+                  <Text style={{ fontSize: 12, color: '#666' }}>
                     {item.address}
                   </Text>
-                  <Text style={{fontSize: 12, color: '#666'}}>{item.distance.toFixed(2)} km away</Text>
+                  <Text style={{ fontSize: 12, color: '#666' }}>
+                    {item.distance.toFixed(2)} km away
+                  </Text>
                 </TouchableOpacity>
               )}
             />
           </View>
         </View>
       </Modal>
-
     </KeyboardAvoidingView>
   );
 };

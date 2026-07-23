@@ -52,6 +52,10 @@
 	<string>This app needs camera access to take profile pictures.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>This app needs contacts access to display and select phone numbers.</string>
+	<key>NSMicrophoneUsageDescription</key>
+    <string>This app needs access to the microphone to record voice messages.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+    <string>This app needs speech recognition to convert your voice into text.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>TaskLens requires background location access to accurately track your work attendance and field activities while you are checked in. Your location is tracked continuously from check-in to check-out, even when the app is closed or idle, to ensure complete attendance records. Location tracking stops automatically when you check out.</string>
 	<key>NSLocationAlwaysUsageDescription</key>

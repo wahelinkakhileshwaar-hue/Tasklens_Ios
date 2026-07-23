@@ -53,6 +53,7 @@ import { useMutation } from '@tanstack/react-query';
 import apiCall from '../../../utilities/Helpers';
 import Toast from 'react-native-toast-message';
 import { openWebsite } from '../../../utilities/Helpers';
+import FloatingActions from '../../../components/Custom/FloatingActions';
 
 const { width, height } = Dimensions.get('window');
 
@@ -408,11 +409,13 @@ const ViewAdminContacts = () => {
           </TouchableOpacity>
           {/* )} */}
         </View>
+
+
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={() => {
             navigation.navigate('ViewCompanyDetails', {
-              companyId: item.company_id,
+              companyId: item.companyId,
               companyName: item.company_name,
               companyDetails: item,
             });
@@ -431,6 +434,8 @@ const ViewAdminContacts = () => {
             </Text>
           </View>
         </TouchableOpacity>
+
+
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <Entypo name="location" size={16} color={COLORS.subTitle} />
           <Text
@@ -848,19 +853,23 @@ const ViewAdminContacts = () => {
         </>
       )}
 
-      <TouchableOpacity
-        activeOpacity={0.8}
-        style={styles.contactButtonContainer}
-        onPress={() => {
-          if (activeTab === 'Contacts') {
-            navigation.navigate('AddAdminContact');
-          } else {
-            navigation.navigate('AddCompanyLeads', { isCompanyList: true });
-          }
-        }}
-      >
-        <Entypo name="plus" size={20} color={'white'} />
-      </TouchableOpacity>
+       {activeTab === 'Contacts' ? (
+        <FloatingActions />
+      ) : (
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={styles.contactButtonContainer}
+          onPress={() => {
+            if (activeTab === 'Contacts') {
+              navigation.navigate('AddAdminContact');
+            } else {
+              navigation.navigate('AddCompanyLeads', { isCompanyList: true });
+            }
+          }}
+        >
+          <Entypo name="plus" size={20} color={'white'} />
+        </TouchableOpacity>
+      )}
 
       <Modal visible={modalVisible} transparent={true} animationType="fade">
         <View

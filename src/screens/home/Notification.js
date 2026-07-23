@@ -1,4 +1,4 @@
-import React, {useState, useRef, useEffect, useCallback} from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   FlatList,
   Text,
@@ -6,23 +6,25 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
+  TouchableOpacity,
 } from 'react-native';
-import {heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import AntDesign from 'react-native-vector-icons/AntDesign';
 import BackgroundScreen from '../../components/Custom/BackgroundScreen';
-import {NoData} from '../../components/Custom/NoData';
-import {useInfiniteQuery} from '@tanstack/react-query';
-import {useAppSelector} from '../../store/store';
+import { NoData } from '../../components/Custom/NoData';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useAppSelector } from '../../store/store';
 import Loader from '../../components/Custom/Loader';
-import {BaseURL} from '../../config';
+import { BaseURL } from '../../config';
 import useErrorHandler from '../../hooks/useErrorHandler';
 import axios from 'axios';
 import moment from 'moment';
-import {useIsFocused, useNavigation} from '@react-navigation/native';
-import {COLORS} from '../../utilities/Colors';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { COLORS } from '../../utilities/Colors';
 
 const Notification = () => {
   const token = useAppSelector(state => state.auth.authData?.accessToken);
+  const accountType = useAppSelector(state => state.auth.authData?.accountType);
   const isFocused = useIsFocused();
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = useState(false);
@@ -58,7 +60,7 @@ const Notification = () => {
     }
   };
 
-  const fetchNotificationData = async ({pageParam = 1}) => {
+  const fetchNotificationData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
       `${BaseURL}/annouceList?page=${pageParam}`,
       {
@@ -112,9 +114,9 @@ const Notification = () => {
   };
   const notificationListingData = data?.pages?.flatMap(page => page.data) || [];
 
-  const onViewRef = useRef(({changed}) => {
+  const onViewRef = useRef(({ changed }) => {
     const updatedList = [...notificationListingData];
-    changed.forEach(({item, isViewable}) => {
+    changed.forEach(({ item, isViewable }) => {
       if (isViewable && item.status === 1) {
         const index = updatedList.findIndex(i => i.id === item.id);
         if (index !== -1) {
@@ -123,20 +125,77 @@ const Notification = () => {
       }
     });
   });
-  const viewConfigRef = useRef({viewAreaCoveragePercentThreshold: 50});
+  const viewConfigRef = useRef({ viewAreaCoveragePercentThreshold: 50 });
 
-  const renderItem = ({item}) => {
+  const renderItem = ({ item }) => {
     return (
-      <View
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => {
+          if (accountType === 'A') {
+            navigation.navigate('SearchList');
+          } else if (accountType === 'T') {
+            switch (item?.title) {
+              case 'New Expense Claim':
+              case 'New Leave Request':
+              case 'Leave Cancelled':
+                navigation.navigate('PendingRequestList');
+                break;
+
+              case 'New Task Assigned':
+              case 'New Event Assigned':
+                navigation.navigate('TabNavigation', {
+                  screen: 'Tasks',
+                });
+                break;
+              case 'New Lead Assigned':
+                navigation.navigate('ViewLeads');
+                break;
+              default:
+                navigation.navigate('TabNavigation', {
+                  screen: 'HomeScreen',
+                });
+                break;
+            }
+          } else {
+            switch (item?.title) {
+              case 'Leave Approved':
+              case 'Leave Rejected':
+                navigation.navigate('LeaveScreen');
+                break;
+              case 'Expense Approved':
+              case 'Expense Rejected':
+                navigation.navigate('ReimbursementScreen');
+                break;
+              case 'New Task Assigned':
+              case 'New Reminder':
+              case 'New Event Assigned':
+                navigation.navigate('TabNavigation', {
+                  screen: 'Tasks',
+                });
+                break;
+              case 'New Lead Assigned':
+                navigation.navigate('ViewLeads');
+                break;
+              default:
+                navigation.navigate('TabNavigation', {
+                  screen: 'HomeScreen',
+                });
+                break;
+            }
+          }
+        }}
         style={[
           styles.notificationCard,
           item.status === 'a' && styles.unreadBackground,
-        ]}>
+        ]}
+      >
         <View
           style={[
             styles.iconContainer,
-            {backgroundColor: item.status === 'a' ? COLORS.white : '#d6f4ff'},
-          ]}>
+            { backgroundColor: item.status === 'a' ? COLORS.white : '#d6f4ff' },
+          ]}
+        >
           <AntDesign
             name="notification"
             size={20}
@@ -148,7 +207,7 @@ const Notification = () => {
           <Text style={styles.message}>{item.message}</Text>
           <Text style={styles.time}>{timeAgo(item.datetime)}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -162,7 +221,9 @@ const Notification = () => {
         isHome={true}
         isTask={true}
       />
-      {isLoading && <Loader isLoading={isLoading} />}
+      {(isRefetching || isLoading) && (
+        <Loader isLoading={isLoading || isRefetching} />
+      )}
       {!isLoading && notificationListingData.length === 0 ? (
         <View>
           <NoData title={'No Data Here'} subTitle={'No notification Here'} />
@@ -174,7 +235,7 @@ const Notification = () => {
           renderItem={renderItem}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: hp(5), paddingTop: hp(2)}}
+          contentContainerStyle={{ paddingBottom: hp(5), paddingTop: hp(2) }}
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           onViewableItemsChanged={onViewRef.current}
           viewabilityConfig={viewConfigRef.current}

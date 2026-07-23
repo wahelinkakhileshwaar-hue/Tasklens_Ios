@@ -40,6 +40,7 @@ import Toast from 'react-native-toast-message';
 import { BaseURL } from '../../../config';
 import { useQuery } from '@tanstack/react-query';
 import Loader from '../../../components/Custom/Loader';
+import VoiceInputButton from '../../../components/Custom/VoiceInputButton';
 
 const AddAdminLeads = ({ route }) => {
   const contactName = route?.params?.contactName;
@@ -88,6 +89,7 @@ const AddAdminLeads = ({ route }) => {
   const [leadsSourceList, setLeadsSourceList] = useState([]);
   const [nextActionTypeList, setNextActionTypeList] = useState([]);
   const [nextActionTypeRemarks, setNextActionTypeRemarks] = useState('');
+  console.log('nextActionTypeRemarks', nextActionTypeRemarks);
   const [description, setDescription] = useState('');
   const [openPicker, setOpenPicker] = useState({
     picker: false,
@@ -113,7 +115,7 @@ const AddAdminLeads = ({ route }) => {
       if (!formData.NextActionType)
         newErrors.NextActionType = 'Activity Type is required';
       if (!nextFromDate) nextFromDate = 'Action Date is required';
-       if (!leadTitle.trim()) newErrors.leadTitle = 'Lead Title is required';
+      if (!leadTitle.trim()) newErrors.leadTitle = 'Lead Title is required';
       if (!nextActionTypeRemarks.trim())
         newErrors.nextActionTypeRemarks = 'Action Remarks is required';
     }
@@ -136,12 +138,14 @@ const AddAdminLeads = ({ route }) => {
         NextActionType: LeadsData?.next_action_type || '',
         contactName: LeadsData?.contact_id || '',
       });
-      setLeadTitle(LeadsData?.leadTitle || '')
+      setLeadTitle(LeadsData?.leadTitle || '');
       setDescription(LeadsData?.nextRemarks || '');
       setNextActionTypeRemarks(LeadsData?.notes || '');
       setLeadsValue(LeadsData?.lead_value || '');
-      setFromDate( moment(LeadsData?.Date).format('YYYY-MM-DD') || new Date(),);
-      setNextFromDate(moment(LeadsData?.nextAction_date).format('YYYY-MM-DD') || new Date());
+      setFromDate(moment(LeadsData?.Date).format('YYYY-MM-DD') || new Date());
+      setNextFromDate(
+        moment(LeadsData?.nextAction_date).format('YYYY-MM-DD') || new Date(),
+      );
       setProductId({
         id: LeadsData?.product_id,
         product_desc: LeadsData?.product_desc,
@@ -735,31 +739,34 @@ const AddAdminLeads = ({ route }) => {
                     </View>
                   </View>
                 )}
-                      <View style={[styles.dropdownBlock,  {marginHorizontal: hp(1.5)}]}>
-                      <Text style={styles.label}>Final Remarks*</Text>
-                      <TextInput
-                        placeholder={'Enter Remarks'}
-                        placeholderTextColor="#888"
-                        style={[
-                          styles.input,
-                          { paddingBottom: hp(5) },
-                        ]}
-                        keyboardType={'default'}
-                        value={nextActionTypeRemarks}
-                        onChangeText={text => {
-                          setNextActionTypeRemarks(text);
-                          setErrors(prevErrors => ({
-                            ...prevErrors,
-                            nextActionTypeRemarks: undefined,
-                          }));
-                        }}
-                      />
-                      {errors.nextActionTypeRemarks && (
-                        <Text style={styles.errorText}>
-                          {errors.nextActionTypeRemarks}
-                        </Text>
-                      )}
-                    </View>
+              <View
+                style={[styles.dropdownBlock, { marginHorizontal: hp(1.5) }]}
+              >
+                <Text style={styles.label}>Final Remarks*</Text>
+                <TextInput
+                  placeholder={'Enter Remarks'}
+                  placeholderTextColor="#888"
+                  style={[styles.input, { paddingBottom: hp(5) }]}
+                  keyboardType={'default'}
+                  value={nextActionTypeRemarks}
+                  onChangeText={text => {
+                    setNextActionTypeRemarks(text);
+                    setErrors(prevErrors => ({
+                      ...prevErrors,
+                      nextActionTypeRemarks: undefined,
+                    }));
+                  }}
+                />
+               <VoiceInputButton
+                  value={nextActionTypeRemarks}
+                  onChangeText={setNextActionTypeRemarks}
+                />
+                {errors.nextActionTypeRemarks && (
+                  <Text style={styles.errorText}>
+                    {errors.nextActionTypeRemarks}
+                  </Text>
+                )}
+              </View>
             </ScrollView>
             <View
               style={{
@@ -830,7 +837,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 12,
   },
-    row: {
+  row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },

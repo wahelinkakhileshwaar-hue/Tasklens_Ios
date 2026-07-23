@@ -54,6 +54,7 @@ import { openDialer } from '../../utilities/DummyData';
 import Toast from 'react-native-toast-message';
 import { BaseURLAdmin } from '../../config';
 import { openWebsite } from '../../utilities/Helpers';
+import FloatingActions from '../../components/Custom/FloatingActions';
 
 const { width, height } = Dimensions.get('window');
 
@@ -333,7 +334,7 @@ const ViewContacts = () => {
           activeOpacity={0.9}
           onPress={() => {
             navigation.navigate('ViewCompanyDetails', {
-              companyId: item.company_id,
+              companyId: item.companyId,
               companyName: item.company_name,
               companyDetails: item,
             });
@@ -423,7 +424,7 @@ const ViewContacts = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                   elevation: 2,
-                    shadowColor: '#000',
+                  shadowColor: '#000',
                   shadowOffset: { width: 0, height: 2 },
                   shadowOpacity: 0.1,
                   shadowRadius: 3,
@@ -555,10 +556,15 @@ const ViewContacts = () => {
             {item?.email && (
               <TouchableOpacity
                 onPress={() => openGmail(item.email)}
-                style={[styles.mailBtn,{  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 3,}]}
+                style={[
+                  styles.mailBtn,
+                  {
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 3,
+                  },
+                ]}
               >
                 <Icon name="envelope" size={14} color="#ff5b3b" />
               </TouchableOpacity>
@@ -760,19 +766,23 @@ const ViewContacts = () => {
         </>
       )}
 
-      <TouchableOpacity
-        activeOpacity={0.8}
-        style={styles.contactButtonContainer}
-        onPress={() => {
-          if (activeTab === 'Contacts') {
-            navigation.navigate('AddContact');
-          } else {
-            navigation.navigate('AddCompanyLeads', { isCompanyList: true });
-          }
-        }}
-      >
-        <Entypo name="plus" size={20} color={'white'} />
-      </TouchableOpacity>
+      {activeTab === 'Contacts' ? (
+        <FloatingActions />
+      ) : (
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={styles.contactButtonContainer}
+          onPress={() => {
+            if (activeTab === 'Contacts') {
+              navigation.navigate('AddAdminContact');
+            } else {
+              navigation.navigate('AddCompanyLeads', { isCompanyList: true });
+            }
+          }}
+        >
+          <Entypo name="plus" size={20} color={'white'} />
+        </TouchableOpacity>
+      )}
 
       <Modal visible={modalVisible} transparent={true} animationType="fade">
         <View

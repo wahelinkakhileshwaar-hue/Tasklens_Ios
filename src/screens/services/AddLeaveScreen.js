@@ -36,6 +36,7 @@ import apiCall from '../../utilities/Helpers';
 import SelectCustomDropdown from '../../components/Custom/SelectCustomDropdown';
 import DateTimePickerModal from '../../components/Custom/DateTimePickerModal';
 import Toast from 'react-native-toast-message';
+import VoiceInputButton from '../../components/Custom/VoiceInputButton';
 
 const AddLeaveScreen = () => {
   const [form, setForm] = useState({
@@ -117,22 +118,23 @@ const AddLeaveScreen = () => {
     //   }
     // }
 
-  const selectedLeave = leaveTypeData?.data?.find(
-  item => item.id === form.leaveType,
-  );
+    const selectedLeave = leaveTypeData?.data?.find(
+      item => item.id === form.leaveType,
+    );
 
-const isUnpaidLeave =
-  selectedLeave?.description?.toLowerCase()?.includes('unpaid');
-if (!isUnpaidLeave && selectedLeave) {
-  const leaveBalance = parseFloat(selectedLeave.bal || 0);
-  const leaveDays = form.halfDay ? 0.5 : toDate.diff(fromDate, 'days') + 1;
-  if (leaveBalance <= 0) {
-    newErrors.leaveType =
-      'Insufficient leave balance. Please select a different type.';
-  } else if (leaveDays > leaveBalance) {
-    newErrors.leaveType = `Not enough leave balance. You have ${leaveBalance} days left.`;
-  }
-}
+    const isUnpaidLeave = selectedLeave?.description
+      ?.toLowerCase()
+      ?.includes('unpaid');
+    if (!isUnpaidLeave && selectedLeave) {
+      const leaveBalance = parseFloat(selectedLeave.bal || 0);
+      const leaveDays = form.halfDay ? 0.5 : toDate.diff(fromDate, 'days') + 1;
+      if (leaveBalance <= 0) {
+        newErrors.leaveType =
+          'Insufficient leave balance. Please select a different type.';
+      } else if (leaveDays > leaveBalance) {
+        newErrors.leaveType = `Not enough leave balance. You have ${leaveBalance} days left.`;
+      }
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -339,6 +341,11 @@ if (!isUnpaidLeave && selectedLeave) {
                 isReason={true}
                 maxLength={180}
                 isStyle={true}
+              />
+              <VoiceInputButton
+                value={form.reason}
+                onChangeText={val => handleInputChange('reason', val)}
+                style={{ top: 23 }}
               />
               <ErrorMessage message={errors.reason} />
             </View>

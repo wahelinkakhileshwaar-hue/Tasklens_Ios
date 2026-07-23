@@ -436,7 +436,7 @@ const AddEmployee = ({ route }) => {
         },
       );
     } catch (error) {
-      console.log('Camera error:', error);
+      // console.log('Camera error:', error);
     }
   };
 

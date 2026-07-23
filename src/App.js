@@ -19,7 +19,7 @@ import { setFcmToken } from './store/auth/authSlice';
 import { MenuProvider } from 'react-native-popup-menu';
 import Toast from 'react-native-toast-message';
 import messaging from '@react-native-firebase/messaging';
-
+import { navigate } from './components/NavigationService';
 
 messaging().setBackgroundMessageHandler(async remoteMessage => {
   console.log('Message handled in the background!', remoteMessage);
@@ -35,6 +35,7 @@ notifee.onBackgroundEvent(async ({ type, detail }) => {
 const queryClient = new QueryClient();
 
 const App = () => {
+  const accountType = store.getState().auth?.authData?.account_type;
   const requestPermission = async () => {
     if (Platform.OS === 'ios') {
       const authStatus = await messaging().requestPermission();
@@ -94,6 +95,60 @@ const App = () => {
     });
   };
 
+  const handleNotificationNavigation = remoteMessage => {
+    if (!remoteMessage?.data) return;
+    const { type, leaveId, expenseId } = remoteMessage.data;
+    switch (type) {
+      case 'leave_status':
+        navigate('LeaveScreen', {
+          leaveId,
+        });
+        break;
+
+      case 'expense_status':
+        navigate('ReimbursementScreen', {
+          expenseId,
+        });
+        break;
+
+      case 'leave_cancel':
+        navigate('PendingRequestList');
+        break;
+
+      case 'leave_request':
+        navigate('PendingRequestList');
+        break;
+
+      case 'expense_request':
+        navigate('PendingRequestList');
+        break;
+
+      case 'task_assign':
+      case 'reminder_assign':
+      case 'event_assign':
+        navigate('TabNavigation', {
+          screen: 'Tasks',
+        });
+        break;
+
+      case 'lead_assign':
+        navigate('ViewLeads');
+        break;
+
+      default:
+        if (accountType === 'A') {
+          navigate('AdminTabNavigation', {
+            screen: 'DashboardScreen',
+          });
+        } else {
+          navigate('TabNavigation', {
+            screen: 'HomeScreen',
+          });
+        }
+        break;
+    }
+  };
+
   useEffect(() => {
     requestPermission();
     createChannel();
@@ -111,10 +166,7 @@ const App = () => {
     // Handle notification that opened app from background
     const unsubscribeOpened = messaging().onNotificationOpenedApp(
       remoteMessage => {
-        console.log(
-          'Notification caused app to open from background state:',
-          remoteMessage.notification,
-        );
+        handleNotificationNavigation(remoteMessage);
       },
     );
 
@@ -123,10 +175,7 @@ const App = () => {
       .getInitialNotification()
       .then(remoteMessage => {
         if (remoteMessage) {
-          console.log(
-            'Notification caused app to open from quit state:',
-            remoteMessage.notification,
-          );
+          handleNotificationNavigation(remoteMessage);
         }
       });
 
@@ -138,7 +187,7 @@ const App = () => {
 
   useEffect(() => {
     const handleOpenURL = event => {
-      console.log('Opened from notification:', event.url);
+      // console.log('Opened from notification:', event.url);
     };
     const subscription = Linking.addEventListener('url', handleOpenURL);
     return () => {
@@ -152,7 +201,10 @@ const App = () => {
         <Provider store={store}>
           <PersistGate loading={null} persistor={persistor}>
             <MenuProvider>
-              <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }} edges={['left', 'right', 'bottom']}>
+              <SafeAreaView
+                style={{ flex: 1, backgroundColor: 'white' }}
+                edges={['left', 'right', 'bottom']}
+              >
                 <StackNavigation />
                 <Toast />
               </SafeAreaView>

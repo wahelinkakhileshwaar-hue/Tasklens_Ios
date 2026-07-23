@@ -36,9 +36,11 @@ import Loader from '../../components/Custom/Loader';
 import { NoData } from '../../components/Custom/NoData';
 import DateTimePickerModal from '../../components/Custom/DateTimePickerModal';
 import Toast from 'react-native-toast-message';
+import { useIsFocused } from '@react-navigation/native';
 
 const EmployeeVisitTracks = () => {
   const [isFilterModalVisible, setFilterModalVisible] = useState(false);
+  const isFocused = useIsFocused();
   const AccountType = useAppSelector(
     state => state.auth.authData?.account_type,
   );
@@ -104,28 +106,41 @@ const EmployeeVisitTracks = () => {
       AccountType === 'T'
         ? `${BaseURLAdmin}/myTeam?page=${pageParam}&search=${search}`
         : `${BaseURLAdmin}/allEmp?page=${pageParam}&search=${search}`;
-
     const response = await axios.get(endpoint, {
       headers: {
         'Content-Type': 'application/json',
         authorization: token ? `Bearer ${token}` : '',
       },
     });
-    return {
-      data:
-        AccountType === 'T'
-          ? response.data?.searchResults
-          : response.data?.data ?? [],
-      nextPage: response.data?.data?.length > 0 ? pageParam + 1 : undefined,
-    };
+    
+   const list =
+    AccountType === 'T'
+      ? response.data?.searchResults || []
+      : response.data?.data || [];
+
+  return {
+    data: list,
+    currentPage: response.data?.page,
+    totalPages: response.data?.totalCountList ? response.data?.totalCountList : response.data?.limit,
+  };
   };
 
-  const { data, isFetchingNextPage, fetchNextPage, hasNextPage } =
-    useInfiniteQuery({
-      queryKey: ['data', search, token],
-      queryFn: fetchEmployeeListData,
-      getNextPageParam: lastPage => lastPage.nextPage,
-    });
+const {
+  data,
+  isFetchingNextPage,
+  fetchNextPage,
+  hasNextPage,
+  isLoading: isEmployeeDataLoading,
+  refetch: refetchEmployeeData,
+} = useInfiniteQuery({
+  queryKey: ['data', search, token],
+  queryFn: fetchEmployeeListData,
+  getNextPageParam: lastPage => {
+    return lastPage.currentPage < lastPage.totalPages 
+      ? lastPage.currentPage + 1
+      : undefined;
+  },
+});
 
   const loadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -134,6 +149,12 @@ const EmployeeVisitTracks = () => {
   };
 
   const employeeData = data?.pages?.flatMap(page => page.data) || [];
+
+  useEffect(() => {
+    if (isFocused) {
+      refetchEmployeeData();
+    }
+  }, [isFocused]);
 
   const fetchVisitListData = async ({ pageParam = 1 }) => {
     const response = await axios.get(
@@ -398,7 +419,7 @@ const EmployeeVisitTracks = () => {
         visible={isFilterModalVisible}
         animationType="slide"
         transparent={true}
-        onRequestClose={() => setFilterModalVisible(false)}
+        // onRequestClose={() => setFilterModalVisible(false)}
       >
         <TouchableWithoutFeedback onPress={() => setFilterModalVisible(false)}>
           <View style={styles.modalOverlay}>
@@ -442,7 +463,7 @@ const EmployeeVisitTracks = () => {
                       isDepartment={false}
                       onSearch={setSearch}
                       onEndReached={loadMore}
-                      loading={isFetchingNextPage}
+                      loading={isEmployeeDataLoading}
                       search={search}
                       isEmployee={true}
                       isReports={true}

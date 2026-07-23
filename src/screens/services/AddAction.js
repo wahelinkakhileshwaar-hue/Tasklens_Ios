@@ -45,6 +45,7 @@ import moment from 'moment';
 import { useQuery } from '@tanstack/react-query';
 import Loader from '../../components/Custom/Loader';
 import { setAddContactVisitCheckOut } from '../../store/auth/authSlice';
+import VoiceInputButton from '../../components/Custom/VoiceInputButton';
 
 const AddAction = ({ route }) => {
   const actionId = route?.params?.actionId;
@@ -875,6 +876,15 @@ const AddAction = ({ route }) => {
                     ...prevErrors,
                     nextActionTypeRemarks: undefined,
                   }));
+                }}
+              />
+              <VoiceInputButton
+                value={nextActionTypeRemarks}
+                onChangeText={text => {
+                  setNextActionTypeRemarks(text);
+                }}
+                style={{
+                  top: 28,
                 }}
               />
               {errors.nextActionTypeRemarks && (

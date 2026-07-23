@@ -34,26 +34,26 @@ import apiCall from '../../../utilities/Helpers';
 import { useMutation } from '@tanstack/react-query';
 import CustomDatePicker from '../../../components/Custom/CustomDatePicker';
 import Toast from 'react-native-toast-message';
-	import Icon from 'react-native-vector-icons/FontAwesome';
-import {openWhatsApp} from '../../../utilities/Helpers';
-import {openGmail} from '../../../utilities/Helpers';
-import {openDialer} from '../../../utilities/DummyData';
-import {useQuery} from '@tanstack/react-query';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import { openWhatsApp } from '../../../utilities/Helpers';
+import { openGmail } from '../../../utilities/Helpers';
+import { openDialer } from '../../../utilities/DummyData';
+import { useQuery } from '@tanstack/react-query';
 import { useIsFocused } from '@react-navigation/native';
 import moment from 'moment';
 import Loader from '../../../components/Custom/Loader';
-
+import VoiceInputButton from '../../../components/Custom/VoiceInputButton';
 
 const AddAction = ({ route }) => {
   const actionId = route?.params?.actionId;
   const id = route?.params?.id;
   const data = route?.params?.data;
-  const AllItem = route?.params?.item; 
+  const AllItem = route?.params?.item;
   const leadStatus = route?.params?.leadStatus;
   const navigation = useNavigation();
   const token = useAppSelector(state => state.auth.authData?.accessToken);
-    const isFocused = useIsFocused();
-    const isCustomer = route?.params?.isCustomer;
+  const isFocused = useIsFocused();
+  const isCustomer = route?.params?.isCustomer;
   const [form, setForm] = useState({
     imageDetails: {
       imageFile: '',
@@ -142,7 +142,6 @@ const AddAction = ({ route }) => {
     }
   }, [actionTypeList]);
 
-
   useEffect(() => {
     if (!AllItem) return;
     setForm(prev => ({
@@ -151,7 +150,11 @@ const AddAction = ({ route }) => {
       ActionType: AllItem?.scheduled_type || '',
       contactName: AllItem?.contact_name || '',
     }));
-    setFromDate(AllItem?.scheduled_date ? moment(AllItem.scheduled_date).toDate() : new Date());
+    setFromDate(
+      AllItem?.scheduled_date
+        ? moment(AllItem.scheduled_date).toDate()
+        : new Date(),
+    );
     setDescription(AllItem?.outcome || '');
     if (AllItem?.lat && AllItem?.lng) {
       setLocationLatLog({
@@ -197,14 +200,14 @@ const AddAction = ({ route }) => {
     lat: locationLatLog.latitude || '',
     log: locationLatLog.longitude || '',
     ContactId: leadStatus?.contact_id || '',
-     isCustomer,
+    isCustomer,
     id: AllItem?.id,
   };
 
   const { isPending: isAddAction, mutate: AddActionMutate } = useMutation({
     mutationFn: () => apiCall('/addLeadAction', row, token),
     onSuccess: res => {
-       navigation.goBack();
+      navigation.goBack();
       Toast.show({
         type: 'success',
         text1: `${res?.data?.message}`,
@@ -361,7 +364,7 @@ const AddAction = ({ route }) => {
     }
   };
 
-   const fetchListData = async () => {
+  const fetchListData = async () => {
     let url = `${BaseURL}/${'find-lead-type'}?search=${searchText.trim()}`;
     const response = await axios.get(url, {
       headers: {
@@ -436,332 +439,360 @@ const AddAction = ({ route }) => {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
-         <View
-        style={{
-          backgroundColor: '#F7FDFF',
-          paddingVertical: 15,
-          paddingHorizontal: 10,
-          gap: hp(1.2),
-        }}>
-           <Text
-          style={{
-            color: COLORS.black,
-            fontSize: textFonts.sm.fontSize,
-            fontFamily: 'Poppins-Bold',
-          }}>
-          {AllItem?.leadTitle || 'N/A'}
-        </Text>
-           <View
-          style={{
-            borderWidth: 1,
-            borderColor: '#e9e9e9',
-            borderStyle: 'dashed',
-          }}
-        />
-      
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-          <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
+            backgroundColor: '#F7FDFF',
+            paddingVertical: 15,
+            paddingHorizontal: 10,
+            gap: hp(1.2),
+          }}
+        >
+          <Text
+            style={{
+              color: COLORS.black,
+              fontSize: textFonts.sm.fontSize,
+              fontFamily: 'Poppins-Bold',
+            }}
+          >
+            {AllItem?.leadTitle || 'N/A'}
+          </Text>
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: '#e9e9e9',
+              borderStyle: 'dashed',
+            }}
+          />
+
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <View
-              style={{
-                paddingHorizontal: 12,
-                paddingVertical: 12,
-                borderRadius: 20,
-                backgroundColor: '#eeebfe',
-              }}>
-              <MaterialCommunityIcons
-                name="office-building-marker-outline"
-                size={20}
-                color={'#9d8dff'}
-              />
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <View
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 12,
+                  borderRadius: 20,
+                  backgroundColor: '#eeebfe',
+                }}
+              >
+                <MaterialCommunityIcons
+                  name="office-building-marker-outline"
+                  size={20}
+                  color={'#9d8dff'}
+                />
+              </View>
+              <View style={{ gap: hp(0.3) }}>
+                <Text
+                  style={{
+                    color: '#6c6c6c',
+                    fontSize: 12,
+                    fontFamily: 'Poppins-SemiBold',
+                  }}
+                >
+                  {leadStatus?.name}
+                </Text>
+                <Text
+                  style={{
+                    color: '#898989',
+                    fontSize: 13,
+                    fontFamily: 'Poppins-Light',
+                  }}
+                >
+                  {leadStatus?.company_name}
+                </Text>
+              </View>
             </View>
-            <View style={{gap: hp(0.3)}}>
+            <View style={{ gap: hp(0.3) }}>
               <Text
                 style={{
                   color: '#6c6c6c',
                   fontSize: 12,
                   fontFamily: 'Poppins-SemiBold',
-                }}>
-                {leadStatus?.name}
-              </Text>
-              <Text
-                style={{
-                  color: '#898989',
-                  fontSize: 13,
-                  fontFamily: 'Poppins-Light',
-                }}>
-                {leadStatus?.company_name}
-              </Text>
-            </View>
-          </View>
-               <View style={{gap: hp(0.3),}}>
-              <Text
-                style={{
-                  color: '#6c6c6c',
-                  fontSize: 12,
-                  fontFamily: 'Poppins-SemiBold',
-                  marginLeft:'auto'
-                }}>
+                  marginLeft: 'auto',
+                }}
+              >
                 {AllItem?.product_desc || 'N/A'}
               </Text>
               <Text
                 style={{
-                       color: '#6c6c6c',
+                  color: '#6c6c6c',
                   fontSize: 12,
                   fontFamily: 'Poppins-Light',
-                  marginLeft:'auto'
-                }}>
+                  marginLeft: 'auto',
+                }}
+              >
                 ₹{AllItem?.lead_value || '0.00'}
               </Text>
             </View>
-        </View>
-        <View
-          style={{
-            borderWidth: 1,
-            borderColor: '#e9e9e9',
-            borderStyle: 'dashed',
-            marginTop: 5,
-          }}
-        />
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}>
-          <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
-            {leadStatus.phone && (
-              <TouchableOpacity
-                onPress={() => openDialer(leadStatus.phone)}
-                style={{
-                  height: 32,
-                  width: 32,
-                  backgroundColor: '#54dd1e',
-                  borderRadius: 20,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Icon name="phone" size={16} color={'white'} />
-              </TouchableOpacity>
-            )}
-            {leadStatus.phone && (
-              <TouchableOpacity
-                onPress={() => openWhatsApp(leadStatus.phone)}
-                style={{
-                  height: 32,
-                  width: 32,
-                  backgroundColor: '#54dd1e',
-                  borderRadius: 20,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}>
-                <Icon name="whatsapp" size={16} color="white" />
-              </TouchableOpacity>
-            )}
-             {leadStatus?.email && (
-            <TouchableOpacity
-              onPress={() => openGmail(leadStatus?.email)}
-              style={{
-                height: 35,
-                width: 35,
-                backgroundColor: '#fff',
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-                elevation: 2,
-              }}>
-              <Icon name="envelope" size={16} color="#ff5b3b" />
-            </TouchableOpacity>
-          )}
           </View>
-        </View>
-      </View>
-      {isPendingListData ? (
-        <Loader isLoading={isPendingListData} />
-      ) : (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            rowGap: hp(1.5),
-          }}
-        >
           <View
             style={{
-              paddingHorizontal: hp(1.5),
-              paddingVertical: hp(1.5),
-              rowGap: hp(1),
+              borderWidth: 1,
+              borderColor: '#e9e9e9',
+              borderStyle: 'dashed',
+              marginTop: 5,
+            }}
+          />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
             }}
           >
-            <View style={[styles.dropdownBlock, {}]}>
-              <Text style={styles.label}>Leads Status*</Text>
-              <View style={styles.row}>
-                {ListData?.data.map(item => {
-                  const isSelected = form.LeadsStatus === item.id;
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[styles.box, isSelected && styles.selectedBox]}
-                      onPress={() => {
-                        setForm({...form, LeadsStatus: item.id});
-                        setErrors(prev => ({
-                          ...prev,
-                          LeadsStatus: undefined,
-                        }));
-                      }}>
-                      <Text
-                        style={[
-                          styles.text,
-                          isSelected && styles.selectedText,
-                        ]}>
-                        {item.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={[styles.dropdownBlock, { flex: 1 }]}>
-                <Text style={styles.label}>Action Type*</Text>
-                <CustomDropDown
-                  data={actionTypeList}
-                  setData={setActionTypeList}
-                  value={form.ActionType}
-                  onChange={item => {
-                    setForm({ ...form, ActionType: item.id }),
-                      setErrors(prevErrors => ({
-                        ...prevErrors,
-                        ActionType: undefined,
-                      }));
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+            >
+              {leadStatus.phone && (
+                <TouchableOpacity
+                  onPress={() => openDialer(leadStatus.phone)}
+                  style={{
+                    height: 32,
+                    width: 32,
+                    backgroundColor: '#54dd1e',
+                    borderRadius: 20,
+                    justifyContent: 'center',
+                    alignItems: 'center',
                   }}
-                  labelField="name"
-                  valueField="id"
-                  act="findActionType"
-                  searchText={searchText}
-                  setSearchText={setSearchText}
-                  page={actionTypePage}
-                  setPage={setActionTypePage}
-                />
-                {errors.ActionType && (
-                  <Text style={styles.errorText}>{errors.ActionType}</Text>
-                )}
-              </View>
-              <View style={[styles.dropdownBlock, { flex: 1 }]}>
-                <Text style={styles.label}>Action Date*</Text>
-                <CustomDatePicker
-                  value={fromDate}
-                  onChange={setFromDate}
-                 maximumDate={new Date()}
-                  customBackgroundColor={'#fff'}
-                  mode="date"
-                  placeholder="MM / DD / YYYY"
-                />
-                {errors.fromDate && (
-                  <Text style={styles.errorText}>{errors.fromDate}</Text>
-                )}
-              </View>
+                >
+                  <Icon name="phone" size={16} color={'white'} />
+                </TouchableOpacity>
+              )}
+              {leadStatus.phone && (
+                <TouchableOpacity
+                  onPress={() => openWhatsApp(leadStatus.phone)}
+                  style={{
+                    height: 32,
+                    width: 32,
+                    backgroundColor: '#54dd1e',
+                    borderRadius: 20,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Icon name="whatsapp" size={16} color="white" />
+                </TouchableOpacity>
+              )}
+              {leadStatus?.email && (
+                <TouchableOpacity
+                  onPress={() => openGmail(leadStatus?.email)}
+                  style={{
+                    height: 35,
+                    width: 35,
+                    backgroundColor: '#fff',
+                    borderRadius: 20,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    elevation: 2,
+                  }}
+                >
+                  <Icon name="envelope" size={16} color="#ff5b3b" />
+                </TouchableOpacity>
+              )}
             </View>
           </View>
-          {selectedLeadType?.name !== 'Lost' &&
-            selectedLeadType?.name !== 'Win' && (
-              <View
-                style={{
-                  paddingHorizontal: hp(1.5),
-                //  marginBottom: hp(1.5),
-                   
-                }}
-              >
-                <View style={{ }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Text
-                      style={{
-                        fontSize: textFonts.sm.fontSize,
-                        fontFamily: 'Poppins-SemiBold',
-                        color: COLORS.black,
-                        marginRight: 8,
-                      }}
-                    >
-                      Add FollowUp
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <View style={[styles.dropdownBlock, { flex: 1 }]}>
-                    <Text style={styles.label}>Action Type*</Text>
-                    <CustomDropDown
-                      data={nextActionTypeList}
-                      setData={setNextActionTypeList}
-                      value={form.NextActionType}
-                      onChange={item => {
-                        setForm({ ...form, NextActionType: item.id }),
-                          setErrors(prevErrors => ({
-                            ...prevErrors,
-                            NextActionType: undefined,
+        </View>
+        {isPendingListData ? (
+          <Loader isLoading={isPendingListData} />
+        ) : (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              rowGap: hp(1.5),
+            }}
+          >
+            <View
+              style={{
+                paddingHorizontal: hp(1.5),
+                paddingVertical: hp(1.5),
+                rowGap: hp(1),
+              }}
+            >
+              <View style={[styles.dropdownBlock, {}]}>
+                <Text style={styles.label}>Leads Status*</Text>
+                <View style={styles.row}>
+                  {ListData?.data.map(item => {
+                    const isSelected = form.LeadsStatus === item.id;
+                    return (
+                      <TouchableOpacity
+                        key={item.id}
+                        style={[styles.box, isSelected && styles.selectedBox]}
+                        onPress={() => {
+                          setForm({ ...form, LeadsStatus: item.id });
+                          setErrors(prev => ({
+                            ...prev,
+                            LeadsStatus: undefined,
                           }));
-                      }}
-                      labelField="name"
-                      valueField="id"
-                      act="findActionType"
-                      searchText={searchText}
-                      setSearchText={setSearchText}
-                      page={nextActionTypePage}
-                      setPage={setNextActionTypePage}
-                    />
-                    {errors.NextActionType && (
-                      <Text style={styles.errorText}>
-                        {errors.NextActionType}
-                      </Text>
-                    )}
-                  </View>
-                  <View style={[styles.dropdownBlock, { flex: 1 }]}>
-                    <Text style={styles.label}> FollowUp Date*</Text>
-                    <CustomDatePicker
-                      value={nextFromDate}
-                      onChange={setNextFromDate}
-                      minimumDate={new Date()}
-                      customBackgroundColor={'#E8E8E8'}
-                      mode="date"
-                      placeholder="MM / DD / YYYY"
-                    />
-                    {errors.nextFromDate && (
-                      <Text style={styles.errorText}>
-                        {errors.nextFromDate}
-                      </Text>
-                    )}
-                  </View>
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.text,
+                            isSelected && styles.selectedText,
+                          ]}
+                        >
+                          {item.name}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
               </View>
-            )}
-              <View style={{marginHorizontal: hp(1.5),}}>
-                  <Text style={styles.label}>Final Remarks*</Text>
-                  <TextInput
-                    placeholder={'Enter Next Action Remarks'}
-                    placeholderTextColor="#888"
-                    style={[styles.input,{paddingBottom:hp(5)}]}
-                    keyboardType={'default'}
-                    value={nextActionTypeRemarks}
-                    onChangeText={text => {
-                      setNextActionTypeRemarks(text);
-                      setErrors(prevErrors => ({
-                        ...prevErrors,
-                        nextActionTypeRemarks: undefined,
-                      }));
+
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={[styles.dropdownBlock, { flex: 1 }]}>
+                  <Text style={styles.label}>Action Type*</Text>
+                  <CustomDropDown
+                    data={actionTypeList}
+                    setData={setActionTypeList}
+                    value={form.ActionType}
+                    onChange={item => {
+                      setForm({ ...form, ActionType: item.id }),
+                        setErrors(prevErrors => ({
+                          ...prevErrors,
+                          ActionType: undefined,
+                        }));
                     }}
+                    labelField="name"
+                    valueField="id"
+                    act="findActionType"
+                    searchText={searchText}
+                    setSearchText={setSearchText}
+                    page={actionTypePage}
+                    setPage={setActionTypePage}
                   />
-                  {errors.nextActionTypeRemarks && (
-                    <Text style={styles.errorText}>
-                      {errors.nextActionTypeRemarks}
-                    </Text>
+                  {errors.ActionType && (
+                    <Text style={styles.errorText}>{errors.ActionType}</Text>
                   )}
                 </View>
-        </ScrollView>
-      )}
+                <View style={[styles.dropdownBlock, { flex: 1 }]}>
+                  <Text style={styles.label}>Action Date*</Text>
+                  <CustomDatePicker
+                    value={fromDate}
+                    onChange={setFromDate}
+                    maximumDate={new Date()}
+                    customBackgroundColor={'#fff'}
+                    mode="date"
+                    placeholder="MM / DD / YYYY"
+                  />
+                  {errors.fromDate && (
+                    <Text style={styles.errorText}>{errors.fromDate}</Text>
+                  )}
+                </View>
+              </View>
+            </View>
+            {selectedLeadType?.name !== 'Lost' &&
+              selectedLeadType?.name !== 'Win' && (
+                <View
+                  style={{
+                    paddingHorizontal: hp(1.5),
+                    //  marginBottom: hp(1.5),
+                  }}
+                >
+                  <View style={{}}>
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: textFonts.sm.fontSize,
+                          fontFamily: 'Poppins-SemiBold',
+                          color: COLORS.black,
+                          marginRight: 8,
+                        }}
+                      >
+                        Add FollowUp
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={[styles.dropdownBlock, { flex: 1 }]}>
+                      <Text style={styles.label}>Action Type*</Text>
+                      <CustomDropDown
+                        data={nextActionTypeList}
+                        setData={setNextActionTypeList}
+                        value={form.NextActionType}
+                        onChange={item => {
+                          setForm({ ...form, NextActionType: item.id }),
+                            setErrors(prevErrors => ({
+                              ...prevErrors,
+                              NextActionType: undefined,
+                            }));
+                        }}
+                        labelField="name"
+                        valueField="id"
+                        act="findActionType"
+                        searchText={searchText}
+                        setSearchText={setSearchText}
+                        page={nextActionTypePage}
+                        setPage={setNextActionTypePage}
+                      />
+                      {errors.NextActionType && (
+                        <Text style={styles.errorText}>
+                          {errors.NextActionType}
+                        </Text>
+                      )}
+                    </View>
+                    <View style={[styles.dropdownBlock, { flex: 1 }]}>
+                      <Text style={styles.label}> FollowUp Date*</Text>
+                      <CustomDatePicker
+                        value={nextFromDate}
+                        onChange={setNextFromDate}
+                        minimumDate={new Date()}
+                        customBackgroundColor={'#E8E8E8'}
+                        mode="date"
+                        placeholder="MM / DD / YYYY"
+                      />
+                      {errors.nextFromDate && (
+                        <Text style={styles.errorText}>
+                          {errors.nextFromDate}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                </View>
+              )}
+            <View style={{ marginHorizontal: hp(1.5) }}>
+              <Text style={styles.label}>Final Remarks*</Text>
+              <TextInput
+                placeholder={'Enter Next Action Remarks'}
+                placeholderTextColor="#888"
+                style={[styles.input, { paddingBottom: hp(5) }]}
+                keyboardType={'default'}
+                value={nextActionTypeRemarks}
+                onChangeText={text => {
+                  setNextActionTypeRemarks(text);
+                  setErrors(prevErrors => ({
+                    ...prevErrors,
+                    nextActionTypeRemarks: undefined,
+                  }));
+                }}
+              />
+              <VoiceInputButton
+                value={nextActionTypeRemarks}
+                onChangeText={text => {
+                  setNextActionTypeRemarks(text);
+                }}
+                style={{
+                  top: 28,
+                }}
+              />
+              {errors.nextActionTypeRemarks && (
+                <Text style={styles.errorText}>
+                  {errors.nextActionTypeRemarks}
+                </Text>
+              )}
+            </View>
+          </ScrollView>
+        )}
       </KeyboardAvoidingView>
     </View>
   );
@@ -813,7 +844,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     fontSize: 12,
   },
-    box: {
+  box: {
     flex: 1,
     paddingVertical: 8,
     borderWidth: 0.5,

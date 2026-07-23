@@ -40,6 +40,7 @@ import { useQuery } from '@tanstack/react-query';
 import { BaseURL } from '../../config';
 import Loader from '../../components/Custom/Loader';
 import { setAddContactVisitCheckOut } from '../../store/auth/authSlice';
+import VoiceInputButton from '../../components/Custom/VoiceInputButton';
 
 const AddLeads = ({ route }) => {
   const contactName = route?.params?.contactName;
@@ -51,11 +52,11 @@ const AddLeads = ({ route }) => {
   const [searchProduct, setSearchProduct] = useState('');
   const [productId, setProductId] = useState(null);
   const token = useAppSelector(state => state.auth.authData?.accessToken);
+  const username = useAppSelector(state => state.auth.authData?.username);
   const [locationLatLog, setLocationLatLog] = useState('');
   const [leadTitle, setLeadTitle] = useState('');
   const today = new Date();
   const formattedDate = today.toISOString().split('T')[0];
-
   const [formData, setFormData] = useState({
     LeadsType: 'N',
     LeadsFor: '',
@@ -72,7 +73,9 @@ const AddLeads = ({ route }) => {
     contactName: '',
     NextActionType: '',
   });
-
+  const AccountType = useAppSelector(
+    state => state.auth.authData?.account_type,
+  );
   const [searchText, setSearchText] = useState('');
   const [page, setPage] = useState(1);
   const [leadsValue, setLeadsValue] = useState('');
@@ -99,6 +102,8 @@ const AddLeads = ({ route }) => {
   const [nextActionTypeRemarks, setNextActionTypeRemarks] = useState('');
   const [description, setDescription] = useState('');
   const [showLeadsValueSection, setShowLeadsValueSection] = useState(false);
+  const [selectEmployee, setSelectEmployee] = useState(null);
+  const [searchEmployee, setSearchEmployee] = useState('');
   const [loading, setLoading] = useState(false);
   const [openPicker, setOpenPicker] = useState({
     picker: false,
@@ -150,6 +155,10 @@ const AddLeads = ({ route }) => {
       setProductId({
         id: LeadsData?.product_id,
         product_desc: LeadsData?.product,
+      });
+      setSelectEmployee({
+        id: LeadsData?.assigned_to,
+        emp_name: LeadsData?.emp_name,
       });
     }
   }, [LeadsData]);
@@ -257,6 +266,7 @@ const AddLeads = ({ route }) => {
           log: locationLatLog?.longitude,
           source: formData.LeadsSource,
           Leadfor: productId?.id,
+          assigned_to: selectEmployee ? selectEmployee?.id : '',
           sourceDate: moment(fromDate).format('YYYY-MM-DD'),
           id: LeadsData ? LeadsData.id : '',
           leadTitle,
@@ -372,6 +382,67 @@ const AddLeads = ({ route }) => {
     enabled: isFocused,
   });
 
+  const fetchEmployeeListData = async ({ pageParam = 1, queryKey }) => {
+    const [_key, searchEmployee, token] = queryKey;
+    const endpoint =
+      AccountType === 'T'
+        ? `${BaseURLAdmin}/myTeam?page=${pageParam}&search=${
+            searchEmployee || ''
+          }`
+        : `${BaseURLAdmin}/allEmp?page=${pageParam}&search=${
+            searchEmployee || ''
+          }`;
+    const response = await axios.get(endpoint, {
+      headers: {
+        'Content-Type': 'application/json',
+        authorization: token ? `Bearer ${token}` : '',
+      },
+    });
+    const list =
+      AccountType === 'T'
+        ? response.data?.searchResults || []
+        : response.data?.data || [];
+
+    return {
+      data: list,
+      currentPage: response.data?.page,
+      totalPages: response.data?.totalPages
+        ? response.data?.totalPages
+        : response.data?.limit,
+    };
+  };
+
+  const {
+    data: employeData,
+    isFetchingNextPage: isFetchingNextPageEmployee,
+    fetchNextPage: isFetchNextPageEmployee,
+    hasNextPage: hasNextPageEmployee,
+    isLoading: isEmployeeDataLoading,
+    refetch: refetchEmployeeData,
+  } = useInfiniteQuery({
+    queryKey: ['data', searchEmployee, token],
+    queryFn: fetchEmployeeListData,
+    getNextPageParam: lastPage => {
+      return lastPage.currentPage < lastPage.totalPages
+        ? lastPage.currentPage + 1
+        : undefined;
+    },
+  });
+
+  const loadMoreEmployee = () => {
+    if (hasNextPageEmployee && !isFetchingNextPageEmployee) {
+      isFetchNextPageEmployee();
+    }
+  };
+
+  const employeeData = employeData?.pages?.flatMap(page => page.data) || [];
+
+  useEffect(() => {
+    if (isFocused) {
+      refetchEmployeeData();
+    }
+  }, [isFocused]);
+
   return (
     <View style={styles.container}>
       <BackgroundScreen
@@ -383,14 +454,43 @@ const AddLeads = ({ route }) => {
         isTask={true}
       />
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-      >
-        {isPendingListData ? (
-          <Loader isLoading={isPendingListData} />
-        ) : (
-          <>
+      {isPendingListData ? (
+        <Loader isLoading={isPendingListData} />
+      ) : (
+        <>
+          {AccountType !== 'E' && (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              style={[
+                styles.notificationContniners,
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                },
+              ]}
+            >
+              <CustomSelectDropdown
+                data={employeeData}
+                selectedValue={selectEmployee}
+                onSelect={item => setSelectEmployee(item)}
+                placeholder={username || 'Assign Employee'}
+                isShift={false}
+                isDepartment={false}
+                onSearch={setSearchEmployee}
+                onEndReached={loadMoreEmployee}
+                loading={isEmployeeDataLoading}
+                search={searchEmployee}
+                isEmployee={true}
+                isAdminTask={true}
+                isAdminEmpShow={true}
+                setSelectedValue={setSelectEmployee}
+              />
+            </TouchableOpacity>
+          )}
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={{ flex: 1 }}
+          >
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={{ marginHorizontal: hp(1.5), marginTop: hp(1.5) }}>
                 <Text style={styles.label}>Lead Type</Text>
@@ -682,6 +782,10 @@ const AddLeads = ({ route }) => {
                     }));
                   }}
                 />
+                <VoiceInputButton
+                  value={nextActionTypeRemarks}
+                  onChangeText={setNextActionTypeRemarks}
+                />
                 {errors.nextActionTypeRemarks && (
                   <Text style={styles.errorText}>
                     {errors.nextActionTypeRemarks}
@@ -705,9 +809,9 @@ const AddLeads = ({ route }) => {
                 }}
               />
             </View>
-          </>
-        )}
-      </KeyboardAvoidingView>
+          </KeyboardAvoidingView>
+        </>
+      )}
     </View>
   );
 };
@@ -783,6 +887,14 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  notificationContniners: {
+    paddingHorizontal: hp(1.5),
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'absolute',
+    right: hp(0),
+    top: hp(6.5),
   },
 });
 
